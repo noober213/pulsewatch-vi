@@ -1,4 +1,4 @@
-// Altera "progress", "stage" e "stepsDone" aqui sempre que uma build avançar de verdade.
+// Altere "progress", "stage" e "stepsDone" aqui sempre que uma build avançar de verdade.
 const BUILDS = [
   {
     id: "victory-amd",
@@ -12,6 +12,8 @@ const BUILDS = [
     stepsDone: 3,
     amdFps: "AMD · 14.9 fps",
     nvFps: "NVIDIA · 5.7 fps",
+    estAmdBase: 14.9,
+    estNvBase: 5.7,
     fpsPct: 48,
     fpsText: "14.8 fps (13.8–15.9)",
     fidelityPct: 63,
@@ -20,8 +22,8 @@ const BUILDS = [
     ramReqGb: 27,
     memPct: 76,
     notes: "145 testadores • 39 com provas • etapa mais avançada confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
-    verdict: "Exige bastante memória de vídeo e RAM; desempenho relativo mais alto em AMD nos relatos atuais.",
-    fallbackCommit: "A aguardar sincronização com a API pública do GitHub"
+    verdict: "Exige bastante memória de vídeo e RAM; vantagem clara no recorte AMD nos testes atuais.",
+    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   },
   {
     id: "foxhound",
@@ -35,6 +37,8 @@ const BUILDS = [
     stepsDone: 3,
     amdFps: "AMD · 16.8 fps",
     nvFps: "NVIDIA · 12.0 fps",
+    estAmdBase: 16.8,
+    estNvBase: 12.0,
     fpsPct: 54,
     fpsText: "16.2 fps (12.0–18.4)",
     fidelityPct: 68,
@@ -42,25 +46,51 @@ const BUILDS = [
     vramReqGb: 11.4,
     ramReqGb: 21,
     memPct: 65,
-    notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quebras bruscas",
-    verdict: "Menor exigência de RAM/VRAM que a build principal, ainda em faixa baixa de fotogramas para sessões longas.",
-    fallbackCommit: "A aguardar sincronização com a API pública do GitHub"
+    notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quedas bruscas",
+    verdict: "Menor exigência de RAM/VRAM que a build principal, ainda em faixa baixa de quadros para sessões longas.",
+    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   }
 ];
 
-const STAGES = ["Exe a correr", "Primeiro frame", "Menu principal", "No mundo", "Jogável"];
+const LOG_ENTRIES = [
+  {
+    id: "l1",
+    cat: "memoria",
+    tag: "MEMÓRIA • VRAM & RAM",
+    time: "Radar NBS",
+    text: "Builds atuais ainda pressionam bastante a memória do sistema e da GPU; setups com margem menor devem ficar atentos a paginação e quedas de estabilidade."
+  },
+  {
+    id: "l2",
+    cat: "estabilidade",
+    tag: "ESTABILIDADE • FPS",
+    time: "Radar NBS",
+    text: "Apesar de alcançar o estágio Jogável nos relatos, a taxa de quadros ainda fica na casa de ~14–17 fps nos cenários medidos — cenário mais de teste/acompanhamento do que jogatina fluida."
+  },
+  {
+    id: "l3",
+    cat: "memoria",
+    tag: "COMPARATIVO • GPU",
+    time: "Radar NBS",
+    text: "Use a aba Comparador (#compare) para cruzar a folga de memória do seu setup com cada build antes de postar análise no X."
+  }
+];
+
+const STAGES = ["Exe rodando", "Primeiro frame", "Menu principal", "No mundo", "Jogável"];
+const VALID_TABS = ["race", "pc-check", "compare", "logs"];
 const MILESTONE_START_MS = new Date("2026-11-23T11:36:00-03:00").getTime();
 
 const state = {
+  tab: "race",
   rt: "all",
   sort: "progress",
   gpu: "amd",
   vram: 12,
   ram: 24,
+  logcat: "all",
   selectedId: "victory-amd",
   obs: false,
   autoRotate: false,
-  route: "race",
   latestCommits: {}
 };
 
@@ -92,15 +122,29 @@ function showToast(msg) {
   toast.textContent = msg;
   toast.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 2300);
 }
 
-function syncNavActive() {
-  const hash = (window.location.hash || "#race").replace(/^#/, "");
-  state.route = hash === "pc-check" ? "pc-check" : "race";
-  document.querySelectorAll(".nav-link").forEach((link) => {
-    link.classList.toggle("active", link.dataset.route === state.route);
+function setActiveTab(tabName, updateHash = true) {
+  const nextTab = VALID_TABS.includes(tabName) ? tabName : "race";
+  state.tab = nextTab;
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tab === nextTab);
   });
+
+  document.querySelectorAll(".tab-panel").forEach((panel) => {
+    panel.classList.toggle("active", panel.id === `tab-${nextTab}`);
+  });
+
+  if (updateHash && window.location.hash !== `#${nextTab}`) {
+    history.replaceState(null, "", `#${nextTab}`);
+  }
+}
+
+function syncTabFromHash() {
+  const raw = (window.location.hash || "#race").replace(/^#/, "");
+  setActiveTab(raw, false);
 }
 
 function evaluateFit(build) {
@@ -108,13 +152,22 @@ function evaluateFit(build) {
   const ramDiff = Number((state.ram - build.ramReqGb).toFixed(1));
   const score = Math.max(5, Math.min(99, Math.round(70 + vramDiff * 4 + ramDiff * 1.5)));
 
+  const baseFps = state.gpu === "amd" ? build.estAmdBase : build.estNvBase;
+  const memFactor = Math.max(0.72, Math.min(1.18, 1 + vramDiff * 0.025 + ramDiff * 0.008));
+  const estFps = Number((baseFps * memFactor).toFixed(1));
+
+  let bottleneck = "Equilibrado para o perfil atual";
+  if (vramDiff < -1.5 && ramDiff < -3) bottleneck = "VRAM e RAM abaixo da referência";
+  else if (vramDiff < -1.5) bottleneck = "VRAM é o principal gargalo";
+  else if (ramDiff < -3) bottleneck = "RAM do sistema é o principal gargalo";
+
   if (vramDiff >= 0 && ramDiff >= 0) {
-    return { label: `Folga NBS (${score}%)`, cls: "fit-ok", score, vramDiff, ramDiff };
+    return { label: `Folga NBS (${score}%)`, cls: "fit-ok", score, vramDiff, ramDiff, estFps, bottleneck };
   }
   if (vramDiff >= -2.5 && ramDiff >= -6) {
-    return { label: `Aperto moderado (${score}%)`, cls: "fit-warn", score, vramDiff, ramDiff };
+    return { label: `Aperto moderado (${score}%)`, cls: "fit-warn", score, vramDiff, ramDiff, estFps, bottleneck };
   }
-  return { label: `Acima da folga (${score}%)`, cls: "fit-tight", score, vramDiff, ramDiff };
+  return { label: `Acima da folga (${score}%)`, cls: "fit-tight", score, vramDiff, ramDiff, estFps, bottleneck };
 }
 
 function formatDelta(val, unit) {
@@ -127,10 +180,13 @@ function renderInspector() {
   const titleEl = document.getElementById("selectedTitle");
   const sumEl = document.getElementById("communitySummary");
   const boxEl = document.getElementById("inspectorBox");
+  const cmpTag = document.getElementById("cmpSetupTag");
+
+  const gpuLabel = state.gpu === "amd" ? "AMD Radeon" : "NVIDIA GeForce";
+  if (cmpTag) cmpTag.textContent = `${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM`;
 
   if (titleEl) titleEl.textContent = `NBS • ${selected.name}`;
   if (sumEl) {
-    const gpuLabel = state.gpu === "amd" ? "AMD Radeon" : "NVIDIA GeForce";
     sumEl.textContent = `Setup selecionado: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM.`;
   }
   if (boxEl) {
@@ -139,10 +195,48 @@ function renderInspector() {
       <div style="margin-top:6px;color:#cbd5e1;">
         Margem vs. build: <strong>VRAM ${formatDelta(fit.vramDiff, "GB")}</strong> •
         <strong>RAM ${formatDelta(fit.ramDiff, "GB")}</strong> •
-        Avaliação: <strong>${fit.label}</strong>
+        <strong>${fit.label}</strong>
+      </div>
+      <div style="margin-top:6px;color:#fde68a;">
+        Estimativa de referência: <strong>~${fit.estFps} fps</strong> (${fit.bottleneck})
       </div>
     `;
   }
+}
+
+function renderCompare() {
+  const tbody = document.getElementById("compareBody");
+  if (!tbody) return;
+
+  tbody.innerHTML = BUILDS.map((b) => {
+    const fit = evaluateFit(b);
+    return `
+      <tr>
+        <td><strong>${b.name}</strong><div style="font-size:11px;color:#94a3b8;">${b.repo}</div></td>
+        <td><strong>${Number(b.progress).toFixed(1)}%</strong> <span style="color:#22d3ee;">(${b.stage})</span></td>
+        <td>${b.rtLabel}</td>
+        <td>${b.vramReqGb} GB / ${b.ramReqGb} GB</td>
+        <td><span class="badge ${fit.cls}">${fit.label}</span></td>
+        <td><strong>~${fit.estFps} fps</strong></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderLogs() {
+  const container = document.getElementById("logsList");
+  if (!container) return;
+
+  const filtered = LOG_ENTRIES.filter((item) => state.logcat === "all" || item.cat === state.logcat);
+  container.innerHTML = filtered.map((item) => `
+    <article class="log-item">
+      <div class="log-meta">
+        <span class="log-cat">${item.tag}</span>
+        <span>${item.time}</span>
+      </div>
+      <p class="log-body">${item.text}</p>
+    </article>
+  `).join("");
 }
 
 function renderBuilds() {
@@ -207,7 +301,7 @@ function renderBuilds() {
 
         <div class="metrics">
           <div>
-            <div class="m-top"><span class="m-name">Taxa de fotogramas</span><span class="m-val">${b.fpsText}</span></div>
+            <div class="m-top"><span class="m-name">Taxa de quadros</span><span class="m-val">${b.fpsText}</span></div>
             <div class="track"><div class="fill" style="width:${b.fpsPct}%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);"></div></div>
           </div>
           <div>
@@ -240,7 +334,7 @@ function renderBuilds() {
 async function syncGitHub() {
   const info = document.getElementById("syncInfo");
   const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "NBS Radar • A consultar o GitHub...";
+  if (info) info.textContent = "NBS Radar • Consultando GitHub...";
   if (banner) { banner.style.display = "none"; banner.textContent = ""; }
 
   let errors = 0;
@@ -261,7 +355,7 @@ async function syncGitHub() {
     }
   }
 
-  const hora = new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+  const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   if (info) info.textContent = `NBS Telemetry • Atualizado às ${hora}`;
 
   if (errors > 0 && banner) {
@@ -295,22 +389,47 @@ function applyPreset(presetKey) {
   });
 
   renderInspector();
+  renderCompare();
   renderBuilds();
 }
 
 async function copyShareUrl() {
   const base = `${window.location.origin}${window.location.pathname}`;
-  const targetUrl = `${base}#${state.route}`;
+  const targetUrl = `${base}#${state.tab}`;
   try {
     await navigator.clipboard.writeText(targetUrl);
-    showToast(`Ligação copiada: ${targetUrl}`);
+    showToast(`Link copiado: ${targetUrl}`);
   } catch {
     showToast(targetUrl);
   }
 }
 
+async function copyTweetSummary() {
+  const top = BUILDS[0];
+  const fit = evaluateFit(top);
+  const base = `${window.location.origin}${window.location.pathname}`;
+  const text =
+    `NBS Telemetry VI • Top atual: ${top.name} (${Number(top.progress).toFixed(1)}% • ${top.stage})\n` +
+    `Setup teste: ${state.gpu.toUpperCase()} ${state.vram}GB VRAM / ${state.ram}GB RAM -> ${fit.label}\n` +
+    `${base}#${state.tab}`;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("Resumo pronto para colar no X copiado!");
+  } catch {
+    showToast("Resumo gerado!");
+  }
+}
+
 function bindEvents() {
-  window.addEventListener("hashchange", syncNavActive);
+  window.addEventListener("hashchange", syncTabFromHash);
+
+  document.querySelectorAll("[data-tab]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      setActiveTab(el.dataset.tab, true);
+    });
+  });
 
   document.querySelectorAll("#rtFilter button").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -333,6 +452,7 @@ function bindEvents() {
   document.getElementById("gpuVendor")?.addEventListener("change", (e) => {
     state.gpu = e.target.value;
     renderInspector();
+    renderCompare();
     renderBuilds();
   });
 
@@ -340,6 +460,7 @@ function bindEvents() {
     state.vram = Number(e.target.value);
     document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
     renderInspector();
+    renderCompare();
     renderBuilds();
   });
 
@@ -347,6 +468,7 @@ function bindEvents() {
     state.ram = Number(e.target.value);
     document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
     renderInspector();
+    renderCompare();
     renderBuilds();
   });
 
@@ -354,8 +476,18 @@ function bindEvents() {
     btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
   });
 
+  document.querySelectorAll("#logFilters button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#logFilters button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.logcat = btn.dataset.logcat;
+      renderLogs();
+    });
+  });
+
   document.getElementById("copyLinkBtn")?.addEventListener("click", copyShareUrl);
   document.getElementById("heroShareBtn")?.addEventListener("click", copyShareUrl);
+  document.getElementById("copyTweetBtn")?.addEventListener("click", copyTweetSummary);
 
   document.getElementById("obsBtn")?.addEventListener("click", (e) => {
     state.obs = !state.obs;
@@ -383,8 +515,10 @@ function bindEvents() {
 
 updateLiveTimer();
 setInterval(updateLiveTimer, 1000);
-syncNavActive();
 bindEvents();
+syncTabFromHash();
 renderInspector();
+renderCompare();
+renderLogs();
 renderBuilds();
 syncGitHub();
