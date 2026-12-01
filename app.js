@@ -454,6 +454,7 @@ function renderRaceway() {
 
   if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
   if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
+
   const minChipGap = 11.5;
   const chipPctList = [];
   for (let i = 0; i < rawPositions.length; i++) {
