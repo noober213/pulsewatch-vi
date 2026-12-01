@@ -204,7 +204,7 @@ const LOG_ENTRIES = [
     cat: "memoria",
     tag: "PISTA • INTERATIVA",
     time: "Radar GTA VI • NBS",
-    text: "Passe o mouse nos marcadores da pista para ver o balão detalhado e clique para selecionar a build no simulador."
+    text: "Passe o mouse nos marcadores da pista para abrir o pop-up rápido ao lado do cursor e clique para selecionar no simulador."
   }
 ];
 
@@ -265,6 +265,42 @@ function showToast(msg) {
   toast.classList.add("show");
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => toast.classList.remove("show"), 2300);
+}
+
+/* Controle do pop-up flutuante que acompanha o mouse */
+function moveCursorPop(e) {
+  const pop = document.getElementById("cursorPop");
+  if (!pop || !pop.classList.contains("visible")) return;
+
+  const pad = 16;
+  const w = pop.offsetWidth || 260;
+  const h = pop.offsetHeight || 86;
+
+  let x = e.clientX + pad;
+  let y = e.clientY + pad;
+
+  if (x + w > window.innerWidth - 10) x = e.clientX - w - pad;
+  if (y + h > window.innerHeight - 10) y = e.clientY - h - pad;
+
+  pop.style.transform = `translate3d(${Math.max(8, x)}px, ${Math.max(8, y)}px, 0)`;
+}
+
+function showCursorPopForBuild(build, e) {
+  const pop = document.getElementById("cursorPop");
+  if (!pop || !build) return;
+
+  document.getElementById("cpTitle").textContent = build.name;
+  document.getElementById("cpPct").textContent = `${Number(build.progress).toFixed(1)}%`;
+  document.getElementById("cpSub").textContent = `${build.stage} • ${build.rtLabel} • ${build.testers} testadores`;
+  document.getElementById("cpFps").textContent = `${build.amdFps}  |  ${build.nvFps}`;
+
+  pop.classList.add("visible");
+  if (e) moveCursorPop(e);
+}
+
+function hideCursorPop() {
+  const pop = document.getElementById("cursorPop");
+  if (pop) pop.classList.remove("visible");
 }
 
 function setActiveTab(tabName, updateHash = true) {
@@ -340,17 +376,17 @@ function renderRaceway() {
   if (!markersEl) return;
 
   const sortedByPos = [...BUILDS].sort((a, b) => a.progress - b.progress);
-  const maxP = Math.max(...BUILDS.map((b) => b.progress), 70);
-  const barPct = Math.min(100, Math.max(18, (maxP / 75) * 100));
+  const leader = sortedByPos[sortedByPos.length - 1] || BUILDS[0];
+  const leaderPct = Number(leader.progress);
 
-  if (fillEl) fillEl.style.width = `${barPct}%`;
-  if (pctLabel) pctLabel.textContent = `${maxP.toFixed(1)}%`;
+  if (fillEl) fillEl.style.width = `${Math.min(100, Math.max(8, leaderPct))}%`;
+  if (pctLabel) pctLabel.textContent = `${leaderPct.toFixed(1)}%`;
 
   // Espaçamento mínimo entre marcadores para não encavalar na barra
   let lastLeft = 0;
   const positioned = sortedByPos.map((b) => {
-    const rawLeft = Math.min(92, Math.max(8, (b.progress / 75) * 100));
-    const leftPct = Math.min(93, Math.max(rawLeft, lastLeft + 11.5));
+    const rawLeft = Math.min(93, Math.max(7, (b.progress / 75) * 100));
+    const leftPct = Math.min(94, Math.max(rawLeft, lastLeft + 11.5));
     lastLeft = leftPct;
     return { build: b, leftPct };
   });
@@ -359,10 +395,6 @@ function renderRaceway() {
     const isSel = b.id === state.selectedId;
     return `
       <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}%;" data-id="${b.id}">
-        <div class="marker-tooltip">
-          <div class="tip-head">${b.name} <span>· ${b.progress.toFixed(1)}%</span></div>
-          <div class="tip-sub">${b.stage} • ${b.rtLabel} • ${b.testers} testadores</div>
-        </div>
         <div class="marker-chip">${b.avatar}</div>
         <div class="marker-stem"></div>
       </div>
@@ -376,15 +408,36 @@ function renderRaceway() {
   if (popMeta) popMeta.textContent = `${activeBuild.stage} • ${activeBuild.rtLabel} • ${activeBuild.testers} testadores`;
 
   markersEl.querySelectorAll(".marker-node").forEach((node) => {
-    const pick = () => {
+    const build = BUILDS.find((item) => item.id === node.dataset.id);
+    const pick = (e) => {
       state.selectedId = node.dataset.id;
       renderRaceway();
       renderInspector();
       renderBuilds();
+      if (build) showCursorPopForBuild(build, e);
     };
     node.addEventListener("mouseenter", pick);
+    node.addEventListener("mousemove", (e) => {
+      if (build) showCursorPopForBuild(build, e);
+    });
+    node.addEventListener("mouseleave", hideCursorPop);
     node.addEventListener("click", pick);
   });
+
+  const barEl = document.getElementById("racewayBar");
+  if (barEl && !barEl.dataset.bound) {
+    barEl.dataset.bound = "1";
+    barEl.addEventListener("mousemove", (e) => {
+      const rect = barEl.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const hoverPct = ratio * 100;
+      const closest = BUILDS.reduce((prev, curr) =>
+        Math.abs(curr.progress - hoverPct) < Math.abs(prev.progress - hoverPct) ? curr : prev
+      );
+      showCursorPopForBuild(closest, e);
+    });
+    barEl.addEventListener("mouseleave", hideCursorPop);
+  }
 }
 
 function renderInspector() {
@@ -574,6 +627,12 @@ async function syncGitHub() {
 
   state.lastSyncAt = Date.now();
   updateLiveTimer();
+
+  const footerMeta = document.getElementById("footerSyncMeta");
+  if (footerMeta) {
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    footerMeta.textContent = `Última checagem às ${hora} • ${BUILDS.length} builds monitoradas.`;
+  }
 
   if (errors > 0 && banner) {
     banner.style.display = "block";
