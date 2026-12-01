@@ -1,7 +1,7 @@
 const BUILDS = [
   {
     id: "victory-amd",
-    avatar: "VB",
+    avatar: "NBS-1",
     name: "Eikkapine's AMD Victory Build",
     repo: "eikkapine/victory-amd",
     rtEnabled: false,
@@ -18,12 +18,13 @@ const BUILDS = [
     vramReqGb: 13.2,
     ramReqGb: 27,
     memPct: 76,
-    notes: "145 testadores • 39 com provas • etapa mais avançada confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
+    notes: "145 testadores • 39 com provas • etapa confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
+    verdict: "Exige bastante memória de vídeo e RAM; ganho maior no recorte AMD frente ao NVIDIA nos testes atuais.",
     fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   },
   {
     id: "foxhound",
-    avatar: "FH",
+    avatar: "NBS-2",
     name: "foxhound",
     repo: "readmet3xt-lab/foxhound",
     rtEnabled: true,
@@ -41,6 +42,7 @@ const BUILDS = [
     ramReqGb: 21,
     memPct: 65,
     notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quedas bruscas",
+    verdict: "Consumo de memória mais contido que a build principal, mas ainda em faixa de quadros baixa para uso contínuo.",
     fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   }
 ];
@@ -53,11 +55,21 @@ const state = {
   gpu: "amd",
   vram: 12,
   ram: 24,
+  selectedId: "victory-amd",
   obs: false,
   autoRotate: false,
   route: "race",
   latestCommits: {}
 };
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+}
 
 function syncNavActive() {
   const hash = (window.location.hash || "#race").replace(/^#/, "");
@@ -68,26 +80,45 @@ function syncNavActive() {
 }
 
 function evaluateFit(build) {
-  const vramDiff = state.vram - build.vramReqGb;
-  const ramDiff = state.ram - build.ramReqGb;
+  const vramDiff = Number((state.vram - build.vramReqGb).toFixed(1));
+  const ramDiff = Number((state.ram - build.ramReqGb).toFixed(1));
   const score = Math.max(5, Math.min(99, Math.round(70 + vramDiff * 4 + ramDiff * 1.5)));
 
   if (vramDiff >= 0 && ramDiff >= 0) {
-    return { label: `Folga de memória (${score}%)`, cls: "fit-ok", score };
+    return { label: `Folga NBS (${score}%)`, cls: "fit-ok", score, vramDiff, ramDiff };
   }
   if (vramDiff >= -2.5 && ramDiff >= -6) {
-    return { label: `Aperto moderado (${score}%)`, cls: "fit-warn", score };
+    return { label: `Aperto moderado (${score}%)`, cls: "fit-warn", score, vramDiff, ramDiff };
   }
-  return { label: `Acima da folga (${score}%)`, cls: "fit-tight", score };
+  return { label: `Acima da folga (${score}%)`, cls: "fit-tight", score, vramDiff, ramDiff };
 }
 
-function renderSummary() {
-  const el = document.getElementById("communitySummary");
-  if (!el) return;
-  const gpuLabel = state.gpu === "amd" ? "AMD" : "NVIDIA";
-  el.textContent =
-    `Perfil ativo: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM. ` +
-    `As builds atuais ainda operam em taxas baixas de quadros e exigem atenção alta com memória.`;
+function formatDelta(val, unit) {
+  return val >= 0 ? `+${val} ${unit}` : `${val} ${unit}`;
+}
+
+function renderInspector() {
+  const selected = BUILDS.find((b) => b.id === state.selectedId) || BUILDS[0];
+  const fit = evaluateFit(selected);
+  const titleEl = document.getElementById("selectedTitle");
+  const sumEl = document.getElementById("communitySummary");
+  const boxEl = document.getElementById("inspectorBox");
+
+  if (titleEl) titleEl.textContent = `NBS • ${selected.name}`;
+  if (sumEl) {
+    const gpuLabel = state.gpu === "amd" ? "AMD Radeon" : "NVIDIA GeForce";
+    sumEl.textContent = `Setup ativo: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM.`;
+  }
+  if (boxEl) {
+    boxEl.innerHTML = `
+      <div><strong>Leitura técnica NBS:</strong> ${selected.verdict}</div>
+      <div style="margin-top:6px;color:#cbd5e1;">
+        Delta vs. build: <strong>VRAM ${formatDelta(fit.vramDiff, "GB")}</strong> •
+        <strong>RAM ${formatDelta(fit.ramDiff, "GB")}</strong> •
+        Status: <strong>${fit.label}</strong>
+      </div>
+    `;
+  }
 }
 
 function renderBuilds() {
@@ -107,23 +138,24 @@ function renderBuilds() {
     });
 
   list.innerHTML = items.map(({ build: b, fit }, idx) => {
+    const isSelected = b.id === state.selectedId;
     const bars = STAGES.map((_, i) => {
       const w = i < b.stepsDone ? 100 : (i === b.stepsDone ? 45 : 0);
       return `<div class="step-bar"><i style="width:${w}%"></i></div>`;
     }).join("");
 
     const legends = STAGES.map((label, i) => {
-      const c = i <= b.stepsDone ? "#22d3ee" : "#64748b";
+      const c = i <= b.stepsDone ? "#8b5cf6" : "#64748b";
       return `<span><strong style="color:${c}">•</strong> ${label}</span>`;
     }).join("");
 
     const commitText = state.latestCommits[b.repo] || b.fallbackCommit;
 
     return `
-      <article class="build-card">
+      <article class="build-card ${isSelected ? "selected" : ""}" data-id="${b.id}">
         <div class="build-head">
-          <div class="build-identity">
-            <div class="rank">${idx + 1}</div>
+          <div class="build-id">
+            <div class="rank">#${idx + 1}</div>
             <div class="avatar">${b.avatar}</div>
             <div>
               <div class="build-title">${b.name}</div>
@@ -137,6 +169,7 @@ function renderBuilds() {
         </div>
 
         <div class="badges">
+          <span class="badge nbs-tag">NBS Verified</span>
           <span class="badge rt">${b.rtLabel}</span>
           <span class="badge amd">${b.amdFps}</span>
           <span class="badge nv">${b.nvFps}</span>
@@ -151,31 +184,39 @@ function renderBuilds() {
         <div class="metrics">
           <div>
             <div class="m-top"><span class="m-name">Taxa de quadros</span><span class="m-val">${b.fpsText}</span></div>
-            <div class="track"><div class="fill" style="width:${b.fpsPct}%;background:linear-gradient(90deg,#3b82f6,#a855f7);"></div></div>
+            <div class="track"><div class="fill" style="width:${b.fpsPct}%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);"></div></div>
           </div>
           <div>
             <div class="m-top"><span class="m-name">Fidelidade gráfica</span><span class="m-val">${b.fidelityText}</span></div>
-            <div class="track"><div class="fill" style="width:${b.fidelityPct}%;background:linear-gradient(90deg,#10b981,#22d3ee);"></div></div>
+            <div class="track"><div class="fill" style="width:${b.fidelityPct}%;background:linear-gradient(90deg,#f59e0b,#8b5cf6);"></div></div>
           </div>
           <div>
             <div class="m-top"><span class="m-name">Uso de memória</span><span class="m-val">${b.vramReqGb} GB VRAM • ${b.ramReqGb} GB RAM</span></div>
-            <div class="track"><div class="fill" style="width:${b.memPct}%;background:linear-gradient(90deg,#10b981,#6366f1);"></div></div>
+            <div class="track"><div class="fill" style="width:${b.memPct}%;background:linear-gradient(90deg,#10b981,#8b5cf6);"></div></div>
           </div>
         </div>
 
         <div class="commit-box">
           <span><strong>Último commit:</strong> <span class="commit-msg">${commitText}</span></span>
-          <span>Referência: ${state.ram} GB RAM / ${state.vram} GB VRAM</span>
+          <span>NBS Perfil: ${state.ram} GB RAM / ${state.vram} GB VRAM</span>
         </div>
       </article>
     `;
   }).join("");
+
+  list.querySelectorAll(".build-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      state.selectedId = card.dataset.id;
+      renderInspector();
+      renderBuilds();
+    });
+  });
 }
 
 async function syncGitHub() {
   const info = document.getElementById("syncInfo");
   const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "Consultando repositórios no GitHub...";
+  if (info) info.textContent = "NBS Radar • Consultando repositórios no GitHub...";
   if (banner) { banner.style.display = "none"; banner.textContent = ""; }
 
   let errors = 0;
@@ -197,13 +238,39 @@ async function syncGitHub() {
   }
 
   const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  if (info) info.textContent = `Atualizado às ${hora}`;
+  if (info) info.textContent = `NBS Telemetry • Sincronizado às ${hora}`;
 
   if (errors > 0 && banner) {
     banner.style.display = "block";
     banner.textContent = "Alguns repositórios públicos não responderam ou atingiram limite temporário da API; os dados de referência continuam ativos.";
   }
 
+  renderBuilds();
+}
+
+function applyPreset(presetKey) {
+  const vramEl = document.getElementById("vramSelect");
+  const ramEl = document.getElementById("ramSelect");
+
+  if (presetKey === "entry16") {
+    state.vram = 8;
+    state.ram = 16;
+  } else if (presetKey === "high32") {
+    state.vram = 16;
+    state.ram = 32;
+  } else {
+    state.vram = 12;
+    state.ram = 24;
+  }
+
+  if (vramEl) vramEl.value = String(state.vram);
+  if (ramEl) ramEl.value = String(state.ram);
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.preset === presetKey);
+  });
+
+  renderInspector();
   renderBuilds();
 }
 
@@ -230,20 +297,37 @@ function bindEvents() {
 
   document.getElementById("gpuVendor")?.addEventListener("change", (e) => {
     state.gpu = e.target.value;
-    renderSummary();
+    renderInspector();
     renderBuilds();
   });
 
   document.getElementById("vramSelect")?.addEventListener("change", (e) => {
     state.vram = Number(e.target.value);
-    renderSummary();
+    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+    renderInspector();
     renderBuilds();
   });
 
   document.getElementById("ramSelect")?.addEventListener("change", (e) => {
     state.ram = Number(e.target.value);
-    renderSummary();
+    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+    renderInspector();
     renderBuilds();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+  });
+
+  document.getElementById("copyLinkBtn")?.addEventListener("click", async () => {
+    const base = `${window.location.origin}${window.location.pathname}`;
+    const targetUrl = `${base}#${state.route}`;
+    try {
+      await navigator.clipboard.writeText(targetUrl);
+      showToast(`Copiado: ${targetUrl}`);
+    } catch {
+      showToast(targetUrl);
+    }
   });
 
   document.getElementById("obsBtn")?.addEventListener("click", (e) => {
@@ -272,6 +356,6 @@ function bindEvents() {
 
 syncNavActive();
 bindEvents();
-renderSummary();
+renderInspector();
 renderBuilds();
 syncGitHub();
