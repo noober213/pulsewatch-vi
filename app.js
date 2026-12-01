@@ -285,68 +285,133 @@ function updateLiveTimer() {
     const agoSec = Math.max(0, Math.floor((Date.now() - state.lastSyncAt) / 1000));
     if (agoSec < 10) info.textContent = "Atualizado agora • Auto 60s";
     else if (agoSec < 60) info.textContent = `Atualizado há ${agoSec}s • Auto 60s`;
-    else info.textContent = `Atualizado há ${Math.floor(agoSec / 60)} min • Auto 60s`;
+    else info.textContent = `Atualizado há ${Math.floor(agoSec / 60)} min • Auto 60s`; } }  function showToast(msg) { const toast = document.getElementById("toast"); if (!toast) return; toast.textContent = msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove("show"), 2300); }  function moveCursorPop(e) { const pop = document.getElementById("cursorPop"); if (!pop \vert{}\vert{} !pop.classList.contains("visible")) return;  const pad = 16; const w = pop.offsetWidth \vert{}\vert{} 260; const h = pop.offsetHeight \vert{}\vert{} 86;  let x = e.clientX + pad; let y = e.clientY + pad;  if (x + w > window.innerWidth - 10) x = e.clientX - w - pad; if (y + h > window.innerHeight - 10) y = e.clientY - h - pad;  pop.style.transform = `translate3d(${Math.max(8, x)}px, ${Math.max(8, y)}px, 0)`; }  function showCursorPopForBuild(build, e) { const pop = document.getElementById("cursorPop"); if (!pop \vert{}\vert{} !build) return;  const cpTitle = document.getElementById("cpTitle"); const cpPct = document.getElementById("cpPct"); const cpSub = document.getElementById("cpSub"); const cpFps = document.getElementById("cpFps");  if (cpTitle) cpTitle.textContent = build.name; if (cpPct) cpPct.textContent = `${Number(build.progress).toFixed(1)}%`;
+  if (cpSub) cpSub.textContent = `${build.stage} •${build.rtLabel} • ${build.testers} testadores`; if (cpFps) cpFps.textContent = `${build.amdFps}  |  ${build.nvFps}`;  pop.classList.add("visible"); if (e) moveCursorPop(e); }  function hideCursorPop() { const pop = document.getElementById("cursorPop"); if (!pop) return; pop.classList.remove("visible"); pop.style.transform = "translate3d(-9999px, -9999px, 0)"; }  function setActiveTab(tabName, updateHash = true) { hideCursorPop(); const nextTab = VALID_TABS.includes(tabName) ? tabName : "race"; state.tab = nextTab;  document.querySelectorAll(".tab-btn").forEach((btn) => { btn.classList.toggle("active", btn.dataset.tab === nextTab); });  document.querySelectorAll(".tab-panel").forEach((panel) => { panel.classList.toggle("active", panel.id === `tab-${nextTab}`);
+  });
+
+  if (updateHash && window.location.hash !== `#${nextTab}`) { history.replaceState(null, "", `#${nextTab}`);
   }
 }
 
-function showToast(msg) {
-  const toast = document.getElementById("toast");
-  if (!toast) return;
-  toast.textContent = msg;
-  toast.classList.add("show");
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => toast.classList.remove("show"), 2300);
+function syncTabFromHash() {
+  const raw = (window.location.hash || "#race").replace(/^#/, "");
+  setActiveTab(raw, false);
 }
 
-function moveCursorPop(e) {
-  const pop = document.getElementById("cursorPop");
-  if (!pop || !pop.classList.contains("visible")) return;
+function evaluateFit(build) {
+  const vramDiff = Number((state.vram - build.vramReqGb).toFixed(1));
+  const ramDiff = Number((state.ram - build.ramReqGb).toFixed(1));
+  const score = Math.max(5, Math.min(99, Math.round(70 + vramDiff * 4 + ramDiff * 1.5)));
 
-  const pad = 16;
-  const w = pop.offsetWidth || 260;
-  const h = pop.offsetHeight || 86;
+  const baseFps = state.gpu === "amd" ? build.estAmdBase : build.estNvBase;
+  const memFactor = Math.max(0.72, Math.min(1.18, 1 + vramDiff * 0.025 + ramDiff * 0.008));
+  const estFps = Number((baseFps * memFactor).toFixed(1));
 
-  let x = e.clientX + pad;
-  let y = e.clientY + pad;
+  let bottleneck = "Equilibrado para o perfil atual";
+  if (vramDiff < -1.5 && ramDiff < -3) bottleneck = "VRAM e RAM abaixo da referência";
+  else if (vramDiff < -1.5) bottleneck = "VRAM é o principal gargalo";
+  else if (ramDiff < -3) bottleneck = "RAM do sistema é o principal gargalo";
 
-  if (x + w > window.innerWidth - 10) x = e.clientX - w - pad;
-  if (y + h > window.innerHeight - 10) y = e.clientY - h - pad;
-
-  pop.style.transform = `translate3d(${Math.max(8, x)}px, ${Math.max(8, y)}px, 0)`;
+  if (vramDiff >= 0 && ramDiff >= 0) {
+    return { label: `Folga NBS (${score}%)`, cls: "fit-ok", score, vramDiff, ramDiff, estFps, bottleneck };
+  }
+  if (vramDiff >= -2.5 && ramDiff >= -6) {
+    return { label: `Aperto moderado (${score}%)`, cls: "fit-warn", score, vramDiff, ramDiff, estFps, bottleneck };
+  }
+  return { label: `Acima da folga (${score}%)`, cls: "fit-tight", score, vramDiff, ramDiff, estFps, bottleneck };
 }
 
-function showCursorPopForBuild(build, e) {
-  const pop = document.getElementById("cursorPop");
-  if (!pop || !build) return;
-
-  const cpTitle = document.getElementById("cpTitle");
-  const cpPct = document.getElementById("cpPct");
-  const cpSub = document.getElementById("cpSub");
-  const cpFps = document.getElementById("cpFps");
-
-  if (cpTitle) cpTitle.textContent = build.name;
-  if (cpPct) cpPct.textContent = `${Number(build.progress).toFixed(1)}%`;
-  if (cpSub) cpSub.textContent = `${build.stage} • ${build.rtLabel} • ${build.testers} testadores`;
-  if (cpFps) cpFps.textContent = `${build.amdFps}  |  ${build.nvFps}`;
-
-  pop.classList.add("visible");
-  if (e) moveCursorPop(e);
+function formatDelta(val, unit) {
+  return val >= 0 ? `+${val}${unit}` : `${val}${unit}`;
 }
 
-function hideCursorPop() {
-  const pop = document.getElementById("cursorPop");
-  if (!pop) return;
-  pop.classList.remove("visible");
-  pop.style.transform = "translate3d(-9999px, -9999px, 0)";
+function renderOverallAndKpis() {
+  const m = computeOverallMetrics();
+
+  const overallPctEl = document.getElementById("overallPct");
+  const leaderNameEl = document.getElementById("leaderName");
+  const leaderRtEl = document.getElementById("leaderRt");
+  const leaderStageEl = document.getElementById("leaderStage");
+  const leaderPctEl = document.getElementById("leaderPct");
+
+  if (overallPctEl) overallPctEl.textContent = `${m.nbsTotal.toFixed(1)}\%`; if (leaderNameEl) leaderNameEl.textContent = m.leader.name; if (leaderRtEl) leaderRtEl.textContent = m.leader.rtLabel; if (leaderStageEl) leaderStageEl.textContent = `“${m.leader.stage}”`;
+  if (leaderPctEl) leaderPctEl.textContent = `${Number(m.leader.progress).toFixed(1)}\%`;  const stageEl = document.getElementById("kpiStage"); const avgEl = document.getElementById("kpiAvg"); const testersEl = document.getElementById("kpiTesters"); const countEl = document.getElementById("kpiCount");  if (stageEl) stageEl.textContent = m.leader?.stage \vert{}\vert{} "Jogável"; if (avgEl) avgEl.textContent = `${m.top3Avg.toFixed(1)}%`;
+  if (testersEl) testersEl.textContent = m.testersSum.toLocaleString("pt-BR");
+  if (countEl) countEl.textContent = String(m.count);
 }
 
-function setActiveTab(tabName, updateHash = true) {
-  hideCursorPop();
-  const nextTab = VALID_TABS.includes(tabName) ? tabName : "race";
-  state.tab = nextTab;
+// Calcula a posição real na barra (0..100%) e distribui os chips evitando sobreposição,
+// mantendo a linha curva conectada ao ponto exato da % de cada build.
+function renderRaceway() {
+  const markersEl = document.getElementById("racewayMarkers");
+  const connectorsEl = document.getElementById("racewayConnectors");
+  const fillEl = document.getElementById("racewayFill");
+  const pctLabel = document.getElementById("racewayPctLabel");
+  if (!markersEl || !connectorsEl) return;
 
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.tab === nextTab);
+  const m = computeOverallMetrics();
+  const overallClamped = Math.min(100, Math.max(0, m.nbsTotal));
+
+  if (fillEl) fillEl.style.width = `${overallClamped}\%`; if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
+
+  // Ordena da menor % para a maior % (ex.: VL no início -> VA no topo da barra)
+  const sortedAsc = [...BUILDS].sort((a, b) => Number(a.progress) - Number(b.progress));
+
+  // Posição real na barra em % (com respiro nas pontas 2%..98%)
+  const rawPositions = sortedAsc.map((b) => {
+    const pct = Math.min(100, Math.max(0, Number(b.progress) || 0));
+    return {
+      build: b,
+      truePct: pct,
+      barPct: 2 + (pct / 100) * 96
+    };
   });
 
-  document.querySelectorAll(".tab
+  // Espaçamento horizontal dos chips acima para não encavalarem, mantendo a ordem ascendente
+  const minChipGap = 11.5;
+  const chipPctList = [];
+  for (let i = 0; i < rawPositions.length; i++) {
+    let target = rawPositions[i].barPct;
+    if (i > 0) {
+      target = Math.max(target, chipPctList[i - 1] + minChipGap);
+    }
+    chipPctList.push(target);
+  }
+  const maxAllowedChip = 96.5;
+  if (chipPctList.length > 0 && chipPctList[chipPctList.length - 1] > maxAllowedChip) {
+    const shift = chipPctList[chipPctList.length - 1] - maxAllowedChip;
+    for (let i = 0; i < chipPctList.length; i++) {
+      chipPctList[i] = Math.max(3.5, chipPctList[i] - shift);
+    }
+    for (let i = 1; i < chipPctList.length; i++) {
+      if (chipPctList[i] < chipPctList[i - 1] + minChipGap * 0.78) {
+        chipPctList[i] = chipPctList[i - 1] + minChipGap * 0.78;
+      }
+    }
+  }
+
+  let svgPaths = "";
+  const markerHtml = rawPositions.map((item, idx) => {
+    const b = item.build;
+    const isSel = b.id === state.selectedId;
+    const chipX = chipPctList[idx];
+    const barX = item.barPct;
+
+    // Coordenadas no viewBox 1000 x 48: topo (y=2) sai da base do chip, base (y=46) encosta na barra
+    const x1 = (chipX / 100) * 1000;
+    const x2 = (barX / 100) * 1000;
+    const y1 = 2;
+    const y2 = 46;
+    const midY = (y1 + y2) / 2;
+    const strokeColor = isSel ? "#60a5fa" : "rgba(148, 163, 184, 0.42)";
+    const strokeWidth = isSel ? "2.4" : "1.6";
+
+    svgPaths += `
+      <path d="M ${x1.toFixed(1)}${y1} C ${x1.toFixed(1)}${midY.toFixed(1)}, ${x2.toFixed(1)}${midY.toFixed(1)}, ${x2.toFixed(1)}${y2}"
+            fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+      <circle cx="${x2.toFixed(1)}" cy="${y2}" r="${isSel ? "3.8" : "2.6"}"
+              fill="${isSel ? "#60a5fa" : "#94a3b8"}" />
+    `;
+
+    return `
+      <div class="marker-node ${isSel ? "active" : ""}" style="left:${chipX}%;" data-id
