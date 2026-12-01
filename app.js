@@ -468,20 +468,23 @@ function renderRaceway() {
     }
   const wrapElForWidth = document.querySelector(".raceway-wrap");
   const trackElForWidth = document.getElementById("racewayBar");
-  const lastChipPct = chipPctList.length ? chipPctList[chipPctList.length - 1] : overallClamped;
+  const lastBarPosPct = rawPositions.length
+    ? rawPositions[rawPositions.length - 1].barPct
+    : overallClamped
 
-let targetBarWidth = lastChipPct;
-if (wrapElForWidth && trackElForWidth) {
-  const wrapW = wrapElForWidth.getBoundingClientRect().width;
-  const trackW = trackElForWidth.getBoundingClientRect().width;
-  if (wrapW > 0 && trackW > 0) {
-    targetBarWidth = ((lastChipPct / 100) * wrapW / trackW) * 100;
+    
+let targetBarWidth = lastBarPosPct;
+    if (wrapElForWidth && trackElForWidth) {
+ const wrapW = wrapElForWidth.getBoundingClientRect().width;
+    const trackW = trackElForWidth.getBoundingClientRect().width;
+    if (wrapW > 0 && trackW > 0) {
+      targetBarWidth = ((lastBarPosPct / 100) * wrapW / trackW) * 100;
+    }
   }
-}
-targetBarWidth = Math.min(100, Math.max(0, targetBarWidth));
+  targetBarWidth = Math.min(100, Math.max(0, targetBarWidth));
 
-if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
-if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
+  if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
+  if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
   }
 
   let svgPaths = "";
