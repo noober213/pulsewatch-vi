@@ -236,12 +236,21 @@ const state = {
 };
 
 function computeOverallMetrics() {
-  const sorted = [...BUILDS].sort((a, b) => b.progress - a.progress);
+  const sorted = [...BUILDS].sort((a, b) => Number(b.progress) - Number(a.progress));
   const leader = sorted[0] || BUILDS[0];
   const top3 = sorted.slice(0, 3);
+  const others = sorted.slice(1);
+
   const top3Avg = top3.reduce((acc, item) => acc + Number(item.progress), 0) / Math.max(1, top3.length);
   const allAvg = sorted.reduce((acc, item) => acc + Number(item.progress), 0) / Math.max(1, sorted.length);
-  const nbsTotal = Number((Number(leader.progress) * 0.6 + top3Avg * 0.25 + allAvg * 0.15).toFixed(1));
+  const othersAvg = others.length
+    ? others.reduce((acc, item) => acc + Number(item.progress), 0) / others.length
+    : 0;
+
+  // Base do líder + contribuição moderada das demais builds (limitado a 100%)
+  const leaderVal = Number(leader.progress);
+  const contributionFromOthers = (othersAvg / 100) * 3.5;
+  const nbsTotal = Number(Math.min(100, leaderVal + contributionFromOthers).toFixed(1));
   const testersSum = BUILDS.reduce((acc, item) => acc + (item.testers || 0), 0);
 
   return {
