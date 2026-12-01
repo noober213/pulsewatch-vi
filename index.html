@@ -185,4 +185,259 @@
       color: #cbd5e1;
     }
     .hero-desc strong { color: #fff; }
-    .hero-desc .nbs-inline { font-size: 12px; color: var(--gold); font-weight
+    .hero-desc .nbs-inline { font-size: 12px; color: var(--gold); font-weight: 800; }
+
+    .side-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .timer-card {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 19, 32, 0.95));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .timer-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .clock-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .clock-num {
+      font-size: clamp(20px, 2.8vw, 30px);
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .clock-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .timer-foot { margin-top: 10px; font-size: 12px; color: #cbd5e1; }
+
+    .pinned-card {
+      background: linear-gradient(180deg, rgba(29, 38, 64, 0.75), rgba(15, 19, 32, 0.96));
+      border: 1px solid var(--line-nbs);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+
+    .pin-badge { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; }
+    .pin-text { font-size: 13px; color: #e2e8f0; margin-top: 6px; }
+
+    .overall-board {
+      background: linear-gradient(180deg, rgba(21, 27, 46, 0.94), rgba(12, 16, 28, 0.99));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .overall-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .overall-big-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .overall-pct {
+      font-size: clamp(44px, 6.2vw, 68px);
+      font-weight: 950;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(90deg, #10b981 0%, #22d3ee 45%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .overall-leader-line {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .overall-leader-line strong {
+      color: #ffffff;
+      text-decoration: underline;
+      text-decoration-color: rgba(139, 92, 246, 0.55);
+      text-underline-offset: 3px;
+    }
+
+    .leader-chip {
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) { .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .summary-strip { grid-template-columns: minmax(0, 1fr); } }
+
+    .kpi-card {
+      background: rgba(17, 22, 37, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .kpi-val { font-size: 22px; font-weight: 950; color: #ffffff; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 5px; font-weight: 600; }
+
+    .raceway-wrap {
+      position: relative;
+      padding: 56px 4px 10px;
+    }
+
+    .marker-node {
+      position: absolute;
+      top: 10px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.16s ease;
+    }
+
+    .marker-node:hover,
+    .marker-node.active {
+      transform: translateX(-50%) translateY(-4px);
+      z-index: 20;
+    }
+
+    .marker-chip {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: 0.16s ease;
+    }
+
+    .marker-node.in-progress .marker-chip {
+      border-color: rgba(34, 211, 238, 0.75);
+    }
+
+    .marker-node:hover .marker-chip,
+    .marker-node.active .marker-chip {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, var(--nbs), #6366f1);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28), 0 10px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .marker-stem {
+      width: 2px;
+      height: 12px;
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    .raceway-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .raceway-bar {
+      position: relative;
+      flex: 1;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    .raceway-pct-tag {
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid var(--line-nbs);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .raceway-fill {
+      position: relative;
+      height: 100%;
+      width: 58.9%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #22d3ee 48%, #8b5cf6 100%);
+      overflow: hidden;
+    }
+
+    .raceway-fill::after,
+    .step-bar > i::after,
+    .fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 52%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: pulseBeam 2.1s infinite ease-in-out;
+    }
+
+    .scale-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 12px
