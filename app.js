@@ -487,16 +487,6 @@ function renderRaceway() {
   if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
   if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
 
-  const lastMarkerCircle = connectorsEl ? connectorsEl.querySelector("circle:last-of-type") : null;
-  if (fillEl && trackElForWidth && lastMarkerCircle) {
-    const trackRect = trackElForWidth.getBoundingClientRect();
-    const circleRect = lastMarkerCircle.getBoundingClientRect();
-    const circleCenterX = circleRect.left + circleRect.width / 2;
-    const widthPx = Math.max(0, Math.min(trackRect.width, circleCenterX - trackRect.left));
-    fillEl.style.width = `${widthPx}px`;
-  }
-}
-
   let svgPaths = "";
   const markerHtml = rawPositions.map((item, idx) => {
     const b = item.build;
@@ -528,6 +518,15 @@ function renderRaceway() {
 
   connectorsEl.innerHTML = svgPaths;
   markersEl.innerHTML = markerHtml;
+
+  const lastMarkerCircle = connectorsEl ? connectorsEl.querySelector("circle:last-of-type") : null;
+  if (fillEl && trackElForWidth && lastMarkerCircle) {
+    const trackRect = trackElForWidth.getBoundingClientRect();
+    const circleRect = lastMarkerCircle.getBoundingClientRect();
+    const circleCenterX = circleRect.left + circleRect.width / 2;
+    const widthPx = Math.max(0, Math.min(trackRect.width, circleCenterX - trackRect.left));
+    fillEl.style.width = `${widthPx}px`;
+  }
 
   const activeBuild = BUILDS.find((b) => b.id === state.selectedId) || BUILDS[0];
   const popTitle = document.getElementById("popTitle");
