@@ -398,12 +398,14 @@ function renderOverallAndKpis() {
   const leaderRtEl = document.getElementById("leaderRt");
   const leaderStageEl = document.getElementById("leaderStage");
   const leaderPctEl = document.getElementById("leaderPct");
+  const scaleEchoEl = document.getElementById("scaleOverallEcho");
 
   if (overallPctEl) overallPctEl.textContent = `${m.nbsTotal.toFixed(1)}%`;
   if (leaderNameEl) leaderNameEl.textContent = m.leader.name;
   if (leaderRtEl) leaderRtEl.textContent = m.leader.rtLabel;
   if (leaderStageEl) leaderStageEl.textContent = `“${m.leader.stage}”`;
   if (leaderPctEl) leaderPctEl.textContent = `${Number(m.leader.progress).toFixed(1)}%`;
+  if (scaleEchoEl) scaleEchoEl.textContent = `${m.nbsTotal.toFixed(1)}%`;
 
   const stageEl = document.getElementById("kpiStage");
   const avgEl = document.getElementById("kpiAvg");
@@ -423,24 +425,29 @@ function renderRaceway() {
   if (!markersEl) return;
 
   const m = computeOverallMetrics();
-  const barPct = Math.min(100, Math.max(8, m.nbsTotal));
+  const overallClamped = Math.min(100, Math.max(0, m.nbsTotal));
 
-  if (fillEl) fillEl.style.width = `${barPct}%`;
-  if (pctLabel) pctLabel.textContent = `${m.nbsTotal.toFixed(1)}%`;
+  if (fillEl) fillEl.style.width = `${overallClamped}%`;
+  if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
 
   const sortedByPos = [...BUILDS].sort((a, b) => a.progress - b.progress);
-  let lastLeft = 0;
-  const positioned = sortedByPos.map((b) => {
-    const rawLeft = Math.min(93, Math.max(7, (b.progress / 75) * 100));
-    const leftPct = Math.min(94, Math.max(rawLeft, lastLeft + 11.5));
-    lastLeft = leftPct;
+  let prevLeft = 3;
+  const minGap = 9.5;
+
+  const positioned = sortedByPos.map((b, idx) => {
+    const rawPct = Math.min(100, Math.max(0, Number(b.progress) || 0));
+    const mappedInsideBar = 5 + (rawPct / 100) * 90;
+    const maxAllowed = 95 - (sortedByPos.length - 1 - idx) * 4;
+    const leftPct = Math.min(maxAllowed, Math.max(mappedInsideBar, prevLeft + minGap));
+    prevLeft = leftPct;
     return { build: b, leftPct };
   });
 
   markersEl.innerHTML = positioned.map(({ build: b, leftPct }) => {
     const isSel = b.id === state.selectedId;
+    const insideProgress = Number(b.progress) <= overallClamped;
     return `
-      <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}%;" data-id="${b.id}">
+      <div class="marker-node ${isSel ? "active" : ""} ${insideProgress ? "in-progress" : ""}" style="left:${leftPct}%;" data-id="${b.id}">
         <div class="marker-chip">${b.avatar}</div>
         <div class="marker-stem"></div>
       </div>
@@ -503,414 +510,4 @@ function renderInspector() {
   if (cmpTag) cmpTag.textContent = `${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM`;
 
   if (titleEl) titleEl.textContent = `${selected.name} • NBS`;
-  if (sumEl) {
-    sumEl.textContent = `Setup selecionado: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM.`;
-  }
-  if (boxEl) {
-    boxEl.innerHTML = `
-      <div><strong>Diagnóstico NBS:</strong> ${selected.verdict}</div>
-      <div style="margin-top:6px;color:#cbd5e1;">
-        Margem vs. build: <strong>VRAM ${formatDelta(fit.vramDiff, "GB")}</strong> •
-        <strong>RAM ${formatDelta(fit.ramDiff, "GB")}</strong> •
-        <strong>${fit.label}</strong>
-      </div>
-      <div style="margin-top:6px;color:#fde68a;">
-        Estimativa de referência: <strong>~${fit.estFps} fps</strong> (${fit.bottleneck})
-      </div>
-    `;
-  }
-}
-
-function renderCompare() {
-  const tbody = document.getElementById("compareBody");
-  if (!tbody) return;
-
-  tbody.innerHTML = BUILDS.map((b) => {
-    const fit = evaluateFit(b);
-    const ghUrl = getGitHubUrl(b);
-    const titleCell = ghUrl
-      ? `<a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:800;text-decoration:none;">${b.name} ↗</a>
-         <div style="font-size:11px;color:#94a3b8;">${b.repo}</div>`
-      : `<strong style="color:#ffffff;">${b.name}</strong>
-         <div style="font-size:11px;color:#64748b;">Acompanhamento NBS</div>`;
-
-    return `
-      <tr>
-        <td>${titleCell}</td>
-        <td><strong>${Number(b.progress).toFixed(1)}%</strong> <span style="color:#22d3ee;">(${b.stage})</span></td>
-        <td>${b.rtLabel}</td>
-        <td>${b.vramReqGb} GB / ${b.ramReqGb} GB</td>
-        <td><span class="badge ${fit.cls}">${fit.label}</span></td>
-        <td><strong>~${fit.estFps} fps</strong></td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function renderLogs() {
-  const container = document.getElementById("logsList");
-  if (!container) return;
-
-  const filtered = LOG_ENTRIES.filter((item) => state.logcat === "all" || item.cat === state.logcat);
-  container.innerHTML = filtered.map((item) => `
-    <article class="log-item">
-      <div class="log-meta">
-        <span class="log-cat">${item.tag}</span>
-        <span>${item.time}</span>
-      </div>
-      <p class="log-body">${item.text}</p>
-    </article>
-  `).join("");
-}
-
-function renderBuilds() {
-  const list = document.getElementById("buildsList");
-  if (!list) return;
-
-  const items = BUILDS
-    .filter((b) => {
-      if (state.rt === "on") return b.rtEnabled;
-      if (state.rt === "off") return !b.rtEnabled;
-      return true;
-    })
-    .map((b) => ({ build: b, fit: evaluateFit(b) }))
-    .sort((a, b) => {
-      if (state.sort === "fit") return b.fit.score - a.fit.score;
-      return b.build.progress - a.build.progress;
-    });
-
-  list.innerHTML = items.map(({ build: b, fit }, idx) => {
-    const isSelected = b.id === state.selectedId;
-    const ghUrl = getGitHubUrl(b);
-    const bars = STAGES.map((_, i) => {
-      const w = i < b.stepsDone ? 100 : (i === b.stepsDone ? 45 : 0);
-      return `<div class="step-bar"><i style="width:${w}%"></i></div>`;
-    }).join("");
-
-    const legends = STAGES.map((label, i) => {
-      const c = i <= b.stepsDone ? "#a78bfa" : "#64748b";
-      return `<span><strong style="color:${c}">•</strong> ${label}</span>`;
-    }).join("");
-
-    const commitText = state.latestCommits[b.repo] || b.fallbackCommit;
-
-    const headerTitleHtml = ghUrl
-      ? `<a href="${ghUrl}" target="_blank" rel="noopener noreferrer" class="build-title" style="color:#ffffff;text-decoration:none;">
-           ${b.name} ↗
-         </a>
-         <div class="build-repo">
-           <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
-             ${b.repo}
-           </a>
-         </div>`
-      : `<div class="build-title">${b.name}</div>
-         <div class="build-repo" style="color:#64748b;">Monitoramento NBS</div>`;
-
-    const selectBtnHtml = ghUrl
-      ? `<button type="button" class="select-only-btn" data-select-id="${b.id}" style="padding:4px 10px;font-size:11px;border-radius:999px;">
-           Selecionar no Simulador
-         </button>`
-      : "";
-
-    return `
-      <article class="build-card ${isSelected ? "selected" : ""}" data-id="${b.id}" data-gh="${ghUrl}">
-        <div class="build-head">
-          <div class="build-id">
-            <div class="rank">#${idx + 1}</div>
-            <div class="avatar">${b.avatar}</div>
-            <div>${headerTitleHtml}</div>
-          </div>
-          <div class="score-box">
-            <div class="score-num">${Number(b.progress).toFixed(1)}%</div>
-            <div class="score-stage">${b.stage}</div>
-          </div>
-        </div>
-
-        <div class="badges">
-          <span class="badge rt">${b.rtLabel}</span>
-          <span class="badge amd">${b.amdFps}</span>
-          <span class="badge nv">${b.nvFps}</span>
-          <span class="badge ${fit.cls}">${fit.label}</span>
-          ${selectBtnHtml}
-        </div>
-
-        <p class="notes">${b.notes}</p>
-
-        <div class="steps">${bars}</div>
-        <div class="step-labels">${legends}</div>
-
-        <div class="metrics">
-          <div>
-            <div class="m-top"><span class="m-name">Taxa de quadros</span><span class="m-val">${b.fpsText}</span></div>
-            <div class="track"><div class="fill" style="width:${b.fpsPct}%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);"></div></div>
-          </div>
-          <div>
-            <div class="m-top"><span class="m-name">Fidelidade gráfica</span><span class="m-val">${b.fidelityText}</span></div>
-            <div class="track"><div class="fill" style="width:${b.fidelityPct}%;background:linear-gradient(90deg,#f59e0b,#8b5cf6);"></div></div>
-          </div>
-          <div>
-            <div class="m-top"><span class="m-name">Uso de memória</span><span class="m-val">${b.vramReqGb} GB VRAM • ${b.ramReqGb} GB RAM</span></div>
-            <div class="track"><div class="fill" style="width:${b.memPct}%;background:linear-gradient(90deg,#10b981,#8b5cf6);"></div></div>
-          </div>
-        </div>
-
-        <div class="commit-box">
-          <span><strong>Status / Commit:</strong> <span class="commit-msg">${commitText}</span></span>
-          <span>NBS Setup: ${state.ram} GB RAM / ${state.vram} GB VRAM</span>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  list.querySelectorAll(".select-only-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.selectedId = btn.dataset.selectId;
-      renderRaceway();
-      renderInspector();
-      renderBuilds();
-      showToast("Build selecionada no simulador!");
-    });
-  });
-
-  list.querySelectorAll(".build-card").forEach((card) => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("a") || e.target.closest("button")) return;
-      state.selectedId = card.dataset.id;
-      renderRaceway();
-      renderInspector();
-      renderBuilds();
-      if (card.dataset.gh) {
-        window.open(card.dataset.gh, "_blank", "noopener,noreferrer");
-      }
-    });
-  });
-}
-
-async function syncGitHub() {
-  const info = document.getElementById("syncInfo");
-  const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "Sincronizando rápido...";
-  if (banner) { banner.style.display = "none"; banner.textContent = ""; }
-
-  const trackedBuilds = BUILDS.filter((b) => b.hasRepo && b.repo);
-
-  const results = await Promise.all(
-    trackedBuilds.map(async (b) => {
-      try {
-        const res = await fetch(`https://api.github.com/repos/${b.repo}/commits?per_page=1`);
-        if (!res.ok) return { repo: b.repo, ok: false };
-        const data = await res.json();
-        const msg = Array.isArray(data) && data[0]?.commit?.message
-          ? String(data[0].commit.message).split("\n")[0]
-          : "Commit sem mensagem";
-        return { repo: b.repo, ok: true, msg };
-      } catch {
-        return { repo: b.repo, ok: false };
-      }
-    })
-  );
-
-  let errors = 0;
-  for (const r of results) {
-    if (r.ok && r.msg) state.latestCommits[r.repo] = r.msg;
-    else errors++;
-  }
-
-  state.lastSyncAt = Date.now();
-  updateLiveTimer();
-
-  const footerMeta = document.getElementById("footerSyncMeta");
-  if (footerMeta) {
-    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    footerMeta.textContent = `Última checagem às ${hora} • ${BUILDS.length} builds monitoradas.`;
-  }
-
-  if (errors > 0 && banner) {
-    banner.style.display = "block";
-    banner.textContent = "Limite temporário da API pública do GitHub atingido em um dos repositórios; os dados de referência continuam ativos.";
-  }
-
-  renderBuilds();
-}
-
-function applyPreset(presetKey) {
-  const vramEl = document.getElementById("vramSelect");
-  const ramEl = document.getElementById("ramSelect");
-
-  if (presetKey === "entry16") {
-    state.vram = 8;
-    state.ram = 16;
-  } else if (presetKey === "high32") {
-    state.vram = 16;
-    state.ram = 32;
-  } else {
-    state.vram = 12;
-    state.ram = 24;
-  }
-
-  if (vramEl) vramEl.value = String(state.vram);
-  if (ramEl) ramEl.value = String(state.ram);
-
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.preset === presetKey);
-  });
-
-  renderInspector();
-  renderCompare();
-  renderBuilds();
-}
-
-async function copyShareUrl() {
-  const base = `${window.location.origin}${window.location.pathname}`;
-  const targetUrl = `${base}#${state.tab}`;
-  try {
-    await navigator.clipboard.writeText(targetUrl);
-    showToast(`Link copiado: ${targetUrl}`);
-  } catch {
-    showToast(targetUrl);
-  }
-}
-
-async function copyTweetSummary() {
-  const m = computeOverallMetrics();
-  const fit = evaluateFit(m.leader);
-  const base = `${window.location.origin}${window.location.pathname}`;
-  const text =
-    `Radar GTA VI (NBS) • Índice Geral: ${m.nbsTotal.toFixed(1)}% | Líder: ${m.leader.name} (${Number(m.leader.progress).toFixed(1)}% • ${m.leader.stage})\n` +
-    `Setup teste: ${state.gpu.toUpperCase()} ${state.vram}GB VRAM / ${state.ram}GB RAM -> ${fit.label}\n` +
-    `${base}#${state.tab}`;
-
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast("Resumo pronto para colar no X copiado!");
-  } catch {
-    showToast("Resumo gerado!");
-  }
-}
-
-function bindEvents() {
-  window.addEventListener("hashchange", syncTabFromHash);
-  window.addEventListener("scroll", hideCursorPop, { passive: true });
-  document.addEventListener("mousemove", (e) => {
-    const pop = document.getElementById("cursorPop");
-    if (!pop || !pop.classList.contains("visible")) return;
-    const overTrack = e.target.closest && e.target.closest(".raceway-wrap");
-    if (!overTrack) hideCursorPop();
-  });
-
-  document.querySelectorAll("[data-tab]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      setActiveTab(el.dataset.tab, true);
-    });
-  });
-
-  document.getElementById("popInspectBtn")?.addEventListener("click", () => {
-    setActiveTab("pc-check", true);
-    renderInspector();
-  });
-
-  document.querySelectorAll("#rtFilter button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#rtFilter button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.rt = btn.dataset.rt;
-      renderBuilds();
-    });
-  });
-
-  document.querySelectorAll("#sortFilter button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#sortFilter button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.sort = btn.dataset.sort;
-      renderBuilds();
-    });
-  });
-
-  document.getElementById("gpuVendor")?.addEventListener("change", (e) => {
-    state.gpu = e.target.value;
-    renderInspector();
-    renderCompare();
-    renderBuilds();
-  });
-
-  document.getElementById("vramSelect")?.addEventListener("change", (e) => {
-    state.vram = Number(e.target.value);
-    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-    renderInspector();
-    renderCompare();
-    renderBuilds();
-  });
-
-  document.getElementById("ramSelect")?.addEventListener("change", (e) => {
-    state.ram = Number(e.target.value);
-    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-    renderInspector();
-    renderCompare();
-    renderBuilds();
-  });
-
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
-    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
-  });
-
-  document.querySelectorAll("#logFilters button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#logFilters button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.logcat = btn.dataset.logcat;
-      renderLogs();
-    });
-  });
-
-  document.getElementById("copyLinkBtn")?.addEventListener("click", copyShareUrl);
-  document.getElementById("heroShareBtn")?.addEventListener("click", copyShareUrl);
-  document.getElementById("copyTweetBtn")?.addEventListener("click", copyTweetSummary);
-
-  document.getElementById("obsBtn")?.addEventListener("click", (e) => {
-    state.obs = !state.obs;
-    document.body.classList.toggle("obs-mode", state.obs);
-    e.currentTarget.classList.toggle("active", state.obs);
-  });
-
-  document.getElementById("rotateBtn")?.addEventListener("click", (e) => {
-    state.autoRotate = !state.autoRotate;
-    e.currentTarget.textContent = `Rotação Automática: ${state.autoRotate ? "ON" : "OFF"}`;
-    e.currentTarget.classList.toggle("active", state.autoRotate);
-  });
-
-  document.getElementById("syncBtn")?.addEventListener("click", syncGitHub);
-
-  setInterval(() => {
-    if (!state.autoRotate) return;
-    state.rt = state.rt === "all" ? "off" : (state.rt === "off" ? "on" : "all");
-    document.querySelectorAll("#rtFilter button").forEach((b) => {
-      b.classList.toggle("active", b.dataset.rt === state.rt);
-    });
-    renderBuilds();
-  }, 15000);
-
-  setInterval(syncGitHub, AUTO_SYNC_MS);
-}
-
-function initApp() {
-  updateLiveTimer();
-  setInterval(updateLiveTimer, 1000);
-  bindEvents();
-  syncTabFromHash();
-  renderOverallAndKpis();
-  renderRaceway();
-  renderInspector();
-  renderCompare();
-  renderLogs();
-  renderBuilds();
-  syncGitHub();
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initApp);
-} else {
-  initApp();
-}
+  if (sum
