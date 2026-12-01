@@ -1,7 +1,8 @@
+// Altere "progress", "stage" e "stepsDone" aqui sempre que uma build avançar de verdade.
 const BUILDS = [
   {
     id: "victory-amd",
-    avatar: "NBS-1",
+    avatar: "NBS-01",
     name: "Eikkapine's AMD Victory Build",
     repo: "eikkapine/victory-amd",
     rtEnabled: false,
@@ -18,13 +19,13 @@ const BUILDS = [
     vramReqGb: 13.2,
     ramReqGb: 27,
     memPct: 76,
-    notes: "145 testadores • 39 com provas • etapa confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
-    verdict: "Exige bastante memória de vídeo e RAM; ganho maior no recorte AMD frente ao NVIDIA nos testes atuais.",
+    notes: "145 testadores • 39 com provas • etapa mais avançada confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
+    verdict: "Exige bastante memória de vídeo e RAM; desempenho relativo mais alto em AMD nos relatos atuais.",
     fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   },
   {
     id: "foxhound",
-    avatar: "NBS-2",
+    avatar: "NBS-02",
     name: "foxhound",
     repo: "readmet3xt-lab/foxhound",
     rtEnabled: true,
@@ -42,12 +43,13 @@ const BUILDS = [
     ramReqGb: 21,
     memPct: 65,
     notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quedas bruscas",
-    verdict: "Consumo de memória mais contido que a build principal, mas ainda em faixa de quadros baixa para uso contínuo.",
+    verdict: "Menor exigência de RAM/VRAM que a build principal, ainda em faixa baixa de quadros para sessões longas.",
     fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   }
 ];
 
 const STAGES = ["Exe rodando", "Primeiro frame", "Menu principal", "No mundo", "Jogável"];
+const MILESTONE_START_MS = new Date("2026-11-23T11:36:00-03:00").getTime();
 
 const state = {
   rt: "all",
@@ -61,6 +63,28 @@ const state = {
   route: "race",
   latestCommits: {}
 };
+
+function pad2(n) {
+  return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+}
+
+function updateLiveTimer() {
+  const diffSec = Math.max(0, Math.floor((Date.now() - MILESTONE_START_MS) / 1000));
+  const days = Math.floor(diffSec / 86400);
+  const hours = Math.floor((diffSec % 86400) / 3600);
+  const mins = Math.floor((diffSec % 3600) / 60);
+  const secs = diffSec % 60;
+
+  const dEl = document.getElementById("tDays");
+  const hEl = document.getElementById("tHours");
+  const mEl = document.getElementById("tMins");
+  const sEl = document.getElementById("tSecs");
+
+  if (dEl) dEl.textContent = pad2(days);
+  if (hEl) hEl.textContent = pad2(hours);
+  if (mEl) mEl.textContent = pad2(mins);
+  if (sEl) sEl.textContent = pad2(secs);
+}
 
 function showToast(msg) {
   const toast = document.getElementById("toast");
@@ -107,15 +131,15 @@ function renderInspector() {
   if (titleEl) titleEl.textContent = `NBS • ${selected.name}`;
   if (sumEl) {
     const gpuLabel = state.gpu === "amd" ? "AMD Radeon" : "NVIDIA GeForce";
-    sumEl.textContent = `Setup ativo: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM.`;
+    sumEl.textContent = `Setup selecionado: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM.`;
   }
   if (boxEl) {
     boxEl.innerHTML = `
-      <div><strong>Leitura técnica NBS:</strong> ${selected.verdict}</div>
+      <div><strong>Diagnóstico NBS:</strong> ${selected.verdict}</div>
       <div style="margin-top:6px;color:#cbd5e1;">
-        Delta vs. build: <strong>VRAM ${formatDelta(fit.vramDiff, "GB")}</strong> •
+        Margem vs. build: <strong>VRAM ${formatDelta(fit.vramDiff, "GB")}</strong> •
         <strong>RAM ${formatDelta(fit.ramDiff, "GB")}</strong> •
-        Status: <strong>${fit.label}</strong>
+        Avaliação: <strong>${fit.label}</strong>
       </div>
     `;
   }
@@ -145,7 +169,7 @@ function renderBuilds() {
     }).join("");
 
     const legends = STAGES.map((label, i) => {
-      const c = i <= b.stepsDone ? "#8b5cf6" : "#64748b";
+      const c = i <= b.stepsDone ? "#a78bfa" : "#64748b";
       return `<span><strong style="color:${c}">•</strong> ${label}</span>`;
     }).join("");
 
@@ -163,13 +187,13 @@ function renderBuilds() {
             </div>
           </div>
           <div class="score-box">
-            <div class="score-num">${b.progress.toFixed(1)}%</div>
+            <div class="score-num">${Number(b.progress).toFixed(1)}%</div>
             <div class="score-stage">${b.stage}</div>
           </div>
         </div>
 
         <div class="badges">
-          <span class="badge nbs-tag">NBS Verified</span>
+          <span class="badge nbs-tag">NBS Telemetry</span>
           <span class="badge rt">${b.rtLabel}</span>
           <span class="badge amd">${b.amdFps}</span>
           <span class="badge nv">${b.nvFps}</span>
@@ -198,7 +222,7 @@ function renderBuilds() {
 
         <div class="commit-box">
           <span><strong>Último commit:</strong> <span class="commit-msg">${commitText}</span></span>
-          <span>NBS Perfil: ${state.ram} GB RAM / ${state.vram} GB VRAM</span>
+          <span>NBS Setup: ${state.ram} GB RAM / ${state.vram} GB VRAM</span>
         </div>
       </article>
     `;
@@ -216,7 +240,7 @@ function renderBuilds() {
 async function syncGitHub() {
   const info = document.getElementById("syncInfo");
   const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "NBS Radar • Consultando repositórios no GitHub...";
+  if (info) info.textContent = "NBS Radar • Consultando GitHub...";
   if (banner) { banner.style.display = "none"; banner.textContent = ""; }
 
   let errors = 0;
@@ -238,7 +262,7 @@ async function syncGitHub() {
   }
 
   const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  if (info) info.textContent = `NBS Telemetry • Sincronizado às ${hora}`;
+  if (info) info.textContent = `NBS Telemetry • Atualizado às ${hora}`;
 
   if (errors > 0 && banner) {
     banner.style.display = "block";
@@ -272,6 +296,17 @@ function applyPreset(presetKey) {
 
   renderInspector();
   renderBuilds();
+}
+
+async function copyShareUrl() {
+  const base = `${window.location.origin}${window.location.pathname}`;
+  const targetUrl = `${base}#${state.route}`;
+  try {
+    await navigator.clipboard.writeText(targetUrl);
+    showToast(`Link copiado: ${targetUrl}`);
+  } catch {
+    showToast(targetUrl);
+  }
 }
 
 function bindEvents() {
@@ -319,16 +354,8 @@ function bindEvents() {
     btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
   });
 
-  document.getElementById("copyLinkBtn")?.addEventListener("click", async () => {
-    const base = `${window.location.origin}${window.location.pathname}`;
-    const targetUrl = `${base}#${state.route}`;
-    try {
-      await navigator.clipboard.writeText(targetUrl);
-      showToast(`Copiado: ${targetUrl}`);
-    } catch {
-      showToast(targetUrl);
-    }
-  });
+  document.getElementById("copyLinkBtn")?.addEventListener("click", copyShareUrl);
+  document.getElementById("heroShareBtn")?.addEventListener("click", copyShareUrl);
 
   document.getElementById("obsBtn")?.addEventListener("click", (e) => {
     state.obs = !state.obs;
@@ -338,7 +365,7 @@ function bindEvents() {
 
   document.getElementById("rotateBtn")?.addEventListener("click", (e) => {
     state.autoRotate = !state.autoRotate;
-    e.currentTarget.textContent = `Rotação de Modo: ${state.autoRotate ? "ON" : "OFF"}`;
+    e.currentTarget.textContent = `Rotação Automática: ${state.autoRotate ? "ON" : "OFF"}`;
     e.currentTarget.classList.toggle("active", state.autoRotate);
   });
 
@@ -354,6 +381,8 @@ function bindEvents() {
   }, 15000);
 }
 
+updateLiveTimer();
+setInterval(updateLiveTimer, 1000);
 syncNavActive();
 bindEvents();
 renderInspector();
