@@ -435,9 +435,6 @@ function renderRaceway() {
   const m = computeOverallMetrics();
   const overallClamped = Math.min(100, Math.max(0, m.nbsTotal));
 
-  if (fillEl) fillEl.style.width = `${overallClamped}%`;
-  if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
-
   const sortedAsc = [...BUILDS].sort((a, b) => Number(a.progress) - Number(b.progress));
 
   const rawPositions = sortedAsc.map((b) => {
@@ -449,6 +446,14 @@ function renderRaceway() {
     };
   });
 
+  // Alinha o fim da barra segmentada ao último marcador/bolinha na barra
+  const lastBarPct = rawPositions.length
+    ? rawPositions[rawPositions.length - 1].barPct
+    : overallClamped;
+  const targetBarWidth = Math.min(100, Math.max(0, lastBarPct));
+
+  if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
+  if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
   const minChipGap = 11.5;
   const chipPctList = [];
   for (let i = 0; i < rawPositions.length; i++) {
