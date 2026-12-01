@@ -57,7 +57,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 24px;
+      padding: 12px 20px;
       background: rgba(7, 8, 14, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
@@ -134,11 +134,11 @@
 
     .obs-mode .hide-in-obs { display: none !important; }
 
-    .wrap { max-width: 1380px; margin: 0 auto; padding: 22px 24px 56px; }
+    .wrap { width: 100%; max-width: 1380px; margin: 0 auto; padding: 20px 20px 56px; }
 
     .hero-stage {
       display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
       gap: 20px;
       align-items: stretch;
       margin-bottom: 20px;
@@ -159,7 +159,7 @@
     .pill-btn.nbs-cta { border-color: var(--line-nbs); background: linear-gradient(90deg, rgba(139, 92, 246, 0.25), rgba(99, 102, 241, 0.2)); }
 
     .hero-h1 {
-      font-size: clamp(36px, 5.8vw, 64px);
+      font-size: clamp(32px, 5vw, 58px);
       font-weight: 950;
       line-height: 0.98;
       letter-spacing: -0.04em;
@@ -167,7 +167,7 @@
     }
 
     .hero-verdict {
-      font-size: clamp(30px, 4.5vw, 48px);
+      font-size: clamp(28px, 4vw, 44px);
       font-weight: 950;
       line-height: 1.05;
       letter-spacing: -0.03em;
@@ -248,7 +248,7 @@
       background: linear-gradient(180deg, rgba(21, 27, 46, 0.94), rgba(12, 16, 28, 0.99));
       border: 1px solid var(--line);
       border-radius: 20px;
-      padding: 24px;
+      padding: 22px;
       margin-bottom: 20px;
     }
 
@@ -270,7 +270,7 @@
     }
 
     .overall-pct {
-      font-size: clamp(48px, 7vw, 74px);
+      font-size: clamp(44px, 6.2vw, 68px);
       font-weight: 950;
       line-height: 0.98;
       letter-spacing: -0.04em;
@@ -310,20 +310,21 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(4, minmax(150px, 210px));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-top: 18px;
       margin-bottom: 18px;
     }
 
-    @media (max-width: 900px) { .summary-strip { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .summary-strip { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .summary-strip { grid-template-columns: minmax(0, 1fr); } }
 
     .kpi-card {
       background: rgba(17, 22, 37, 0.92);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 14px 16px;
+      min-width: 0;
     }
 
     .kpi-val { font-size: 22px; font-weight: 950; color: #ffffff; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -527,7 +528,7 @@
 
     .panel-grid {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
       gap: 16px;
       margin-bottom: 18px;
     }
@@ -539,6 +540,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 18px 20px;
+      min-width: 0;
     }
 
     .kicker {
@@ -555,7 +557,7 @@
 
     .pc-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -664,7 +666,7 @@
 
     .steps {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
       margin-top: 16px;
     }
@@ -690,7 +692,7 @@
 
     .metrics {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       margin-top: 18px;
       padding-top: 16px;
@@ -758,7 +760,7 @@
 
     .method-grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: 18px;
       margin-top: 16px;
     }
@@ -767,7 +769,7 @@
 
     .step-row-card {
       display: grid;
-      grid-template-columns: 74px 1fr;
+      grid-template-columns: 74px minmax(0, 1fr);
       gap: 12px;
       align-items: start;
       padding: 13px 15px;
@@ -813,9 +815,10 @@
     .weight-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     .site-footer {
+      width: 100%;
       max-width: 1380px;
       margin: 0 auto;
-      padding: 24px 24px 48px;
+      padding: 24px 20px 48px;
       border-top: 1px solid var(--line);
       display: flex;
       flex-wrap: wrap;
@@ -993,4 +996,261 @@
       <div class="tab-group">
         <button type="button" class="tab-btn active" data-tab="race">🏁 Corrida (#race)</button>
         <button type="button" class="tab-btn" data-tab="pc-check">🖥️ Simulador PC (#pc-check)</button>
-        <button type="button" class="tab
+        <button type="button" class="tab-btn" data-tab="compare">⚖️ Comparador (#compare)</button>
+        <button type="button" class="tab-btn" data-tab="logs">📋 Logs (#logs)</button>
+      </div>
+
+      <button type="button" id="copyTweetBtn">𝕏 Copiar Resumo para Post</button>
+    </div>
+
+    <section class="tab-panel active" id="tab-race">
+      <div class="toolbar">
+        <div class="seg" id="rtFilter">
+          <button type="button" class="active" data-rt="all">Todos os modos</button>
+          <button type="button" data-rt="off">RT desligado</button>
+          <button type="button" data-rt="on">RT ligado</button>
+        </div>
+
+        <div class="seg" id="sortFilter">
+          <button type="button" class="active" data-sort="progress">Ordenar: Progresso</button>
+          <button type="button" data-sort="fit">Ordenar: Viabilidade PC</button>
+        </div>
+      </div>
+
+      <div id="buildsList"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-pc-check">
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="kicker">Simulador de Hardware • NBS</div>
+          <div class="panel-h2">Teste de Folga e Estimativa por Setup</div>
+          <p class="panel-copy">
+            Ajuste a GPU, VRAM e RAM para calcular margem de memória, gargalo provável e estimativa de FPS da build selecionada.
+          </p>
+
+          <div class="pc-grid">
+            <div>
+              <label for="gpuVendor">Arquitetura da GPU</label>
+              <select id="gpuVendor">
+                <option value="amd" selected>AMD Radeon</option>
+                <option value="nvidia">NVIDIA GeForce</option>
+              </select>
+            </div>
+            <div>
+              <label for="vramSelect">VRAM disponível</label>
+              <select id="vramSelect">
+                <option value="8">8 GB VRAM</option>
+                <option value="12" selected>12 GB VRAM</option>
+                <option value="16">16 GB VRAM</option>
+              </select>
+            </div>
+            <div>
+              <label for="ramSelect">RAM do sistema</label>
+              <select id="ramSelect">
+                <option value="16">16 GB RAM</option>
+                <option value="24" selected>24 GB RAM</option>
+                <option value="32">32 GB RAM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="preset-btn active" data-preset="mid24">24 GB RAM / 12 GB VRAM</button>
+            <button type="button" class="preset-btn" data-preset="entry16">16 GB RAM / 8 GB VRAM</button>
+            <button type="button" class="preset-btn" data-preset="high32">32 GB RAM / 16 GB VRAM</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="kicker">Inspetor • NBS</div>
+          <div class="panel-h2" id="selectedTitle">Eikkapine's AMD Victory Build</div>
+          <p class="panel-copy" id="communitySummary">Carregando perfil...</p>
+
+          <div class="inspector-box" id="inspectorBox">
+            Selecione uma build para ver a análise detalhada.
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="rotateBtn">Rotação Automática: OFF</button>
+            <button type="button" data-tab="race">Ver no Ranking</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-compare">
+      <div class="panel">
+        <div class="kicker">Comparador • NBS</div>
+        <div class="panel-h2">Comparativo Direto Entre Builds</div>
+        <p class="panel-copy">
+          Compare estágio, modo RT, exigência de VRAM/RAM e margem calculada para o setup atual (<span id="cmpSetupTag">AMD • 12 GB VRAM • 24 GB RAM</span>).
+        </p>
+
+        <div style="overflow-x:auto;">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>Build</th>
+                <th>Progresso</th>
+                <th>Modo RT</th>
+                <th>VRAM / RAM Ref.</th>
+                <th>Margem no Setup</th>
+                <th>FPS Estimado</th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-logs">
+      <div class="panel">
+        <div class="kicker">Logs • NBS</div>
+        <div class="panel-h2">Notas e Leituras Recentes</div>
+        <p class="panel-copy">
+          Filtre os pontos de atenção para montar posts rápidos no X.
+        </p>
+
+        <div class="btn-row" id="logFilters">
+          <button type="button" class="active" data-logcat="all">Todas as notas</button>
+          <button type="button" class="logcat-btn" data-logcat="memoria">Memória (VRAM/RAM)</button>
+          <button type="button" class="logcat-btn" data-logcat="estabilidade">Estabilidade & FPS</button>
+        </div>
+
+        <div id="logsList" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <section class="method-section hide-in-obs">
+      <div class="kicker">Metodologia • Radar GTA VI NBS</div>
+      <div class="panel-h2">Como a barra de progresso funciona</div>
+      <p class="panel-copy" style="max-width:860px;">
+        Uma régua única de 0% a 100% dividida em duas etapas: os primeiros 50% medem a capacidade técnica de iniciar e carregar o mundo até o estado jogável; os 50% finais avaliam até onde é possível avançar, qualidade visual, taxa de quadros e estabilidade em sessões reais.
+      </p>
+
+      <div class="method-grid">
+        <div>
+          <div class="step-row-card">
+            <div class="step-pts">0–10%</div>
+            <div>
+              <h4>Preparação e Camada Base</h4>
+              <p>Carregamento de bibliotecas de sistema, tradução de shaders e camada gráfica inicial no PC.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">10%</div>
+            <div>
+              <h4>Exe rodando</h4>
+              <p>O executável inicializa em memória, resolve dependências e inicia o ciclo principal sem fechar de imediato.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">20%</div>
+            <div>
+              <h4>Primeiro frame</h4>
+              <p>Primeiros quadros renderizados na tela: logotipos iniciais, tela de carregamento ou abertura.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">30%</div>
+            <div>
+              <h4>Menu principal</h4>
+              <p>Interface inicial funcional, com navegação de ajustes e preparação de carregamento.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">40%</div>
+            <div>
+              <h4>No mundo</h4>
+              <p>O mapa carrega e exibe geometria e iluminação em tempo real, mesmo com falhas gráficas ou quedas.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card" style="margin-bottom:0;">
+            <div class="step-pts">50%</div>
+            <div>
+              <h4>Jogável</h4>
+              <p>Controle ativo do personagem no mundo aberto, com câmera, movimentação e HUD/pausa operantes.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="weight-card">
+            <div class="kicker">Etapa 1 • Base Técnica (10 pts)</div>
+            <div class="weight-item">
+              <div class="weight-head">Loader e bibliotecas de ambiente <span>2.0 pts</span></div>
+              <div class="weight-desc">Compatibilidade de chamadas de sistema e inicialização limpa do processo.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Compilação e tradução de shaders <span>2.8 pts</span></div>
+              <div class="weight-desc">Parcela dos pipelines gráficos traduzidos com sucesso para DX12 / Vulkan no PC.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Camada gráfica e apresentação <span>3.2 pts</span></div>
+              <div class="weight-desc">Criação de dispositivos, filas de renderização e entrega de imagem na tela.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Validação reproduzível <span>2.0 pts</span></div>
+              <div class="weight-desc">Comprovação em múltiplas máquinas (AMD e NVIDIA) com registros consistentes.</div>
+            </div>
+          </div>
+
+          <div class="weight-card" style="margin-bottom:0;">
+            <div class="kicker">Etapa 2 • Jogar Bem (50–100%)</div>
+            <div class="weight-item">
+              <div class="weight-head">Progressão e conteúdo <span>17.5 pts</span></div>
+              <div class="weight-desc">Abertura → primeiras missões → exploração livre → avanço contínuo sem bloqueios.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Fidelidade gráfica <span>12.5 pts</span></div>
+              <div class="weight-desc">Iluminação, reflexos, sombras, texturas e ausência de artefatos graves.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Desempenho (FPS) <span>10.0 pts</span></div>
+              <div class="weight-desc">Taxa média de quadros e consistência de frametime em hardware de referência.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Estabilidade e memória <span>10.0 pts</span></div>
+              <div class="weight-desc">Tempo contínuo sem travamentos e controle de uso de VRAM e RAM do sistema.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer hide-in-obs">
+    <div style="max-width:620px;">
+      <div class="footer-brand">Radar GTA VI <span>NBS</span></div>
+      <p>
+        Painel informativo independente criado para acompanhar métricas públicas e testes comunitários de compatibilidade no PC. Sem afiliação ou endosso da Rockstar Games ou Take-Two. Nenhum arquivo de jogo, chave ou executável é hospedado ou distribuído aqui.
+      </p>
+    </div>
+
+    <div style="text-align:right;">
+      <div><strong>Telemetria NBS:</strong> atualização rápida sob demanda + checagem a cada 60s.</div>
+      <div style="margin-top:4px;" id="footerSyncMeta">Sincronização ativa • 7 builds monitoradas.</div>
+    </div>
+  </footer>
+
+  <div class="cursor-pop" id="cursorPop">
+    <div class="cp-top">
+      <span class="cp-title" id="cpTitle">Build</span>
+      <span class="cp-pct" id="cpPct">64.4%</span>
+    </div>
+    <div class="cp-sub" id="cpSub">Jogável • RT desligado • 145 testadores</div>
+    <div class="cp-fps" id="cpFps">AMD · 14.9 fps | NVIDIA · 5.7 fps</div>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
