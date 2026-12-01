@@ -5,6 +5,7 @@ const BUILDS = [
     avatar: "VA",
     name: "Eikkapine's AMD Victory Build",
     repo: "eikkapine/victory-amd",
+    hasRepo: true,
     rtEnabled: false,
     rtLabel: "RT desligado",
     progress: 64.4,
@@ -24,13 +25,14 @@ const BUILDS = [
     memPct: 76,
     notes: "145 testadores • 39 com provas • etapa confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
     verdict: "Exige bastante memória de vídeo e RAM; vantagem clara no recorte AMD nos testes atuais.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "Sincronizando commit de eikkapine/victory-amd..."
   },
   {
     id: "foxhound",
     avatar: "FH",
     name: "foxhound",
     repo: "readmet3xt-lab/foxhound",
+    hasRepo: true,
     rtEnabled: true,
     rtLabel: "RT ligado",
     progress: 61.8,
@@ -50,13 +52,14 @@ const BUILDS = [
     memPct: 65,
     notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quedas bruscas",
     verdict: "Menor exigência de RAM/VRAM que a build principal, ainda em faixa baixa de quadros para sessões longas.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "Sincronizando commit de readmet3xt-lab/foxhound..."
   },
   {
     id: "dexnom-vi",
     avatar: "DN",
     name: "DexNom",
-    repo: "dexnom-lab/dexnom-vi",
+    repo: "DexNom/VIctory",
+    hasRepo: true,
     rtEnabled: false,
     rtLabel: "RT desligado",
     progress: 44.8,
@@ -76,13 +79,14 @@ const BUILDS = [
     memPct: 58,
     notes: "56 testadores • foco em carregamento rápido e redução de stutters iniciais",
     verdict: "Consumo intermediário de memória; bom candidato para acompanhar evolução em setups médios.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "Sincronizando commit de DexNom/VIctory..."
   },
   {
     id: "whiplash-proj",
     avatar: "Wh",
     name: "Project Whiplash",
-    repo: "whiplash-pc/project-whiplash",
+    repo: "",
+    hasRepo: false,
     rtEnabled: false,
     rtLabel: "RT desligado",
     progress: 38.2,
@@ -102,13 +106,14 @@ const BUILDS = [
     memPct: 52,
     notes: "88 testadores • exploração em mundo aberto em validação contínua",
     verdict: "Exigência mais moderada de memória, mas ainda sensível a áreas de alta densidade.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "Acompanhamento interno NBS (sem repositório público vinculado)"
   },
   {
     id: "dark-victory",
     avatar: "DV",
     name: "Dark Victory",
-    repo: "darkvictory-dev/dark-victory",
+    repo: "",
+    hasRepo: false,
     rtEnabled: true,
     rtLabel: "RT ligado",
     progress: 32.5,
@@ -128,13 +133,14 @@ const BUILDS = [
     memPct: 68,
     notes: "64 testadores • testes de renderização noturna e reflexos ativos",
     verdict: "Peso extra de memória por conta de recursos de iluminação/reflexos ativos.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "Acompanhamento interno NBS (sem repositório público vinculado)"
   },
   {
     id: "nbs-pulse-core",
     avatar: "PC",
     name: "Pulse Core",
-    repo: "nbs-telemetry/pulse-core",
+    repo: "",
+    hasRepo: false,
     rtEnabled: false,
     rtLabel: "RT desligado",
     progress: 24.0,
@@ -154,13 +160,14 @@ const BUILDS = [
     memPct: 44,
     notes: "42 testadores • foco em estabilidade de inicialização e telemetria limpa",
     verdict: "Perfil leve em memória de referência, ainda em fase inicial de exploração.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "Acompanhamento interno NBS (sem repositório público vinculado)"
   },
   {
     id: "vortex-loader",
     avatar: "VL",
     name: "Vortex Compatibility Layer",
-    repo: "vortex-compat/vortex-layer",
+    repo: "",
+    hasRepo: false,
     rtEnabled: true,
     rtLabel: "RT ligado",
     progress: 15.6,
@@ -180,7 +187,7 @@ const BUILDS = [
     memPct: 46,
     notes: "29 testadores • validação inicial de pipeline e captura de quadros",
     verdict: "Ainda em estágio inicial; acompanhar commits futuros antes de tirar conclusões de jogabilidade.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "Acompanhamento interno NBS (sem repositório público vinculado)"
   }
 ];
 
@@ -204,7 +211,7 @@ const LOG_ENTRIES = [
     cat: "memoria",
     tag: "PISTA • INTERATIVA",
     time: "Radar GTA VI • NBS",
-    text: "Passe o mouse nos marcadores da pista para abrir o pop-up rápido ao lado do cursor e clique para selecionar no simulador."
+    text: "Passe o mouse nos marcadores da pista para abrir o pop-up rápido ao lado do cursor e clique nos projetos com repositório para abrir o GitHub."
   }
 ];
 
@@ -227,6 +234,11 @@ const state = {
   lastSyncAt: null,
   latestCommits: {}
 };
+
+function getGitHubUrl(build) {
+  if (!build || !build.hasRepo || !build.repo) return "";
+  return `https://github.com/${build.repo}`;
+}
 
 function pad2(n) {
   return String(Math.max(0, Math.floor(n))).padStart(2, "0");
@@ -254,72 +266,11 @@ function updateLiveTimer() {
     const agoSec = Math.max(0, Math.floor((Date.now() - state.lastSyncAt) / 1000));
     if (agoSec < 10) info.textContent = "Atualizado agora • Auto 60s";
     else if (agoSec < 60) info.textContent = `Atualizado há ${agoSec}s • Auto 60s`;
-    else info.textContent = `Atualizado há ${Math.floor(agoSec / 60)} min • Auto 60s`;
-  }
-}
-
-function showToast(msg) {
-  const toast = document.getElementById("toast");
-  if (!toast) return;
-  toast.textContent = msg;
-  toast.classList.add("show");
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => toast.classList.remove("show"), 2300);
-}
-
-/* Controle do pop-up flutuante que acompanha o mouse */
-function moveCursorPop(e) {
-  const pop = document.getElementById("cursorPop");
-  if (!pop || !pop.classList.contains("visible")) return;
-
-  const pad = 16;
-  const w = pop.offsetWidth || 260;
-  const h = pop.offsetHeight || 86;
-
-  let x = e.clientX + pad;
-  let y = e.clientY + pad;
-
-  if (x + w > window.innerWidth - 10) x = e.clientX - w - pad;
-  if (y + h > window.innerHeight - 10) y = e.clientY - h - pad;
-
-  pop.style.transform = `translate3d(${Math.max(8, x)}px, ${Math.max(8, y)}px, 0)`;
-}
-
-function showCursorPopForBuild(build, e) {
-  const pop = document.getElementById("cursorPop");
-  if (!pop || !build) return;
-
-  document.getElementById("cpTitle").textContent = build.name;
-  document.getElementById("cpPct").textContent = `${Number(build.progress).toFixed(1)}%`;
-  document.getElementById("cpSub").textContent = `${build.stage} • ${build.rtLabel} • ${build.testers} testadores`;
-  document.getElementById("cpFps").textContent = `${build.amdFps}  |  ${build.nvFps}`;
-
-  pop.classList.add("visible");
-  if (e) moveCursorPop(e);
-}
-
-function hideCursorPop() {
-  const pop = document.getElementById("cursorPop");
-  if (!pop) return;
-  pop.classList.remove("visible");
-  pop.style.transform = "translate3d(-9999px, -9999px, 0)";
-}
-
-function setActiveTab(tabName, updateHash = true) {
-  hideCursorPop();
-  const nextTab = VALID_TABS.includes(tabName) ? tabName : "race";
-  state.tab = nextTab;
-
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.tab === nextTab);
+    else info.textContent = `Atualizado há ${Math.floor(agoSec / 60)} min • Auto 60s`; } }  function showToast(msg) { const toast = document.getElementById("toast"); if (!toast) return; toast.textContent = msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove("show"), 2300); }  /* Controle do pop-up flutuante que acompanha o mouse */ function moveCursorPop(e) { const pop = document.getElementById("cursorPop"); if (!pop \vert{}\vert{} !pop.classList.contains("visible")) return;  const pad = 16; const w = pop.offsetWidth \vert{}\vert{} 260; const h = pop.offsetHeight \vert{}\vert{} 86;  let x = e.clientX + pad; let y = e.clientY + pad;  if (x + w > window.innerWidth - 10) x = e.clientX - w - pad; if (y + h > window.innerHeight - 10) y = e.clientY - h - pad;  pop.style.transform = `translate3d(${Math.max(8, x)}px, ${Math.max(8, y)}px, 0)`; }  function showCursorPopForBuild(build, e) { const pop = document.getElementById("cursorPop"); if (!pop \vert{}\vert{} !build) return;  document.getElementById("cpTitle").textContent = build.name; document.getElementById("cpPct").textContent = `${Number(build.progress).toFixed(1)}%`;
+  document.getElementById("cpSub").textContent = `${build.stage} •${build.rtLabel} • ${build.testers} testadores`; document.getElementById("cpFps").textContent = `${build.amdFps}  |  ${build.nvFps}`;  pop.classList.add("visible"); if (e) moveCursorPop(e); }  function hideCursorPop() { const pop = document.getElementById("cursorPop"); if (!pop) return; pop.classList.remove("visible"); pop.style.transform = "translate3d(-9999px, -9999px, 0)"; }  function setActiveTab(tabName, updateHash = true) { hideCursorPop(); const nextTab = VALID_TABS.includes(tabName) ? tabName : "race"; state.tab = nextTab;  document.querySelectorAll(".tab-btn").forEach((btn) => { btn.classList.toggle("active", btn.dataset.tab === nextTab); });  document.querySelectorAll(".tab-panel").forEach((panel) => { panel.classList.toggle("active", panel.id === `tab-${nextTab}`);
   });
 
-  document.querySelectorAll(".tab-panel").forEach((panel) => {
-    panel.classList.toggle("active", panel.id === `tab-${nextTab}`);
-  });
-
-  if (updateHash && window.location.hash !== `#${nextTab}`) {
-    history.replaceState(null, "", `#${nextTab}`);
+  if (updateHash && window.location.hash !== `#${nextTab}`) { history.replaceState(null, "", `#${nextTab}`);
   }
 }
 
@@ -348,26 +299,7 @@ function evaluateFit(build) {
   if (vramDiff >= -2.5 && ramDiff >= -6) {
     return { label: `Aperto moderado (${score}%)`, cls: "fit-warn", score, vramDiff, ramDiff, estFps, bottleneck };
   }
-  return { label: `Acima da folga (${score}%)`, cls: "fit-tight", score, vramDiff, ramDiff, estFps, bottleneck };
-}
-
-function formatDelta(val, unit) {
-  return val >= 0 ? `+${val} ${unit}` : `${val} ${unit}`;
-}
-
-function renderKpis() {
-  const sorted = [...BUILDS].sort((a, b) => b.progress - a.progress);
-  const top3 = sorted.slice(0, 3);
-  const avg = top3.reduce((acc, item) => acc + item.progress, 0) / Math.max(1, top3.length);
-  const testersSum = BUILDS.reduce((acc, item) => acc + (item.testers || 0), 0);
-
-  const stageEl = document.getElementById("kpiStage");
-  const avgEl = document.getElementById("kpiAvg");
-  const testersEl = document.getElementById("kpiTesters");
-  const countEl = document.getElementById("kpiCount");
-
-  if (stageEl) stageEl.textContent = sorted[0]?.stage || "Jogável";
-  if (avgEl) avgEl.textContent = `${avg.toFixed(1)}%`;
+  return { label: `Acima da folga (${score}\%)`, cls: "fit-tight", score, vramDiff, ramDiff, estFps, bottleneck }; }  function formatDelta(val, unit) { return val >= 0 ? `+${val} ${unit}` : `${val} ${unit}`; }  function renderKpis() { const sorted = [...BUILDS].sort((a, b) => b.progress - a.progress); const top3 = sorted.slice(0, 3); const avg = top3.reduce((acc, item) => acc + item.progress, 0) / Math.max(1, top3.length); const testersSum = BUILDS.reduce((acc, item) => acc + (item.testers \vert{}\vert{} 0), 0);  const stageEl = document.getElementById("kpiStage"); const avgEl = document.getElementById("kpiAvg"); const testersEl = document.getElementById("kpiTesters"); const countEl = document.getElementById("kpiCount");  if (stageEl) stageEl.textContent = sorted[0]?.stage \vert{}\vert{} "Jogável"; if (avgEl) avgEl.textContent = `${avg.toFixed(1)}%`;
   if (testersEl) testersEl.textContent = testersSum.toLocaleString("pt-BR");
   if (countEl) countEl.textContent = String(BUILDS.length);
 }
@@ -382,8 +314,7 @@ function renderRaceway() {
   const leader = sortedByPos[sortedByPos.length - 1] || BUILDS[0];
   const leaderPct = Number(leader.progress);
 
-  if (fillEl) fillEl.style.width = `${Math.min(100, Math.max(8, leaderPct))}%`;
-  if (pctLabel) pctLabel.textContent = `${leaderPct.toFixed(1)}%`;
+  if (fillEl) fillEl.style.width = `${Math.min(100, Math.max(8, leaderPct))}\%`; if (pctLabel) pctLabel.textContent = `${leaderPct.toFixed(1)}%`;
 
   let lastLeft = 0;
   const positioned = sortedByPos.map((b) => {
@@ -396,7 +327,7 @@ function renderRaceway() {
   markersEl.innerHTML = positioned.map(({ build: b, leftPct }) => {
     const isSel = b.id === state.selectedId;
     return `
-      <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}%;" data-id="${b.id}">
+      <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}\%;" data-id="${b.id}">
         <div class="marker-chip">${b.avatar}</div>
         <div class="marker-stem"></div>
       </div>
@@ -406,8 +337,7 @@ function renderRaceway() {
   const activeBuild = BUILDS.find((b) => b.id === state.selectedId) || BUILDS[0];
   const popTitle = document.getElementById("popTitle");
   const popMeta = document.getElementById("popMeta");
-  if (popTitle) popTitle.textContent = `${activeBuild.name} · ${activeBuild.progress.toFixed(1)}%`;
-  if (popMeta) popMeta.textContent = `${activeBuild.stage} • ${activeBuild.rtLabel} • ${activeBuild.testers} testadores`;
+  if (popTitle) popTitle.textContent = `${activeBuild.name} · ${activeBuild.progress.toFixed(1)}\%`; if (popMeta) popMeta.textContent = `${activeBuild.stage} • ${activeBuild.rtLabel} •${activeBuild.testers} testadores`;
 
   markersEl.querySelectorAll(".marker-node").forEach((node) => {
     const build = BUILDS.find((item) => item.id === node.dataset.id);
@@ -456,11 +386,11 @@ function renderInspector() {
   const cmpTag = document.getElementById("cmpSetupTag");
 
   const gpuLabel = state.gpu === "amd" ? "AMD Radeon" : "NVIDIA GeForce";
-  if (cmpTag) cmpTag.textContent = `${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM`;
+  if (cmpTag) cmpTag.textContent = `${gpuLabel} •${state.vram} GB VRAM • ${state.ram} GB RAM`;
 
   if (titleEl) titleEl.textContent = `${selected.name} • NBS`;
   if (sumEl) {
-    sumEl.textContent = `Setup selecionado: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM.`;
+    sumEl.textContent = `Setup selecionado: ${gpuLabel} •${state.vram} GB VRAM • ${state.ram} GB RAM.`;
   }
   if (boxEl) {
     boxEl.innerHTML = `
@@ -483,15 +413,16 @@ function renderCompare() {
 
   tbody.innerHTML = BUILDS.map((b) => {
     const fit = evaluateFit(b);
-    const ghUrl = `https://github.com/${b.repo}`;
+    const ghUrl = getGitHubUrl(b);
+    const titleCell = ghUrl
+      ? `<a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:800;text-decoration:none;">${b.name} ↗</a>
+         <div style="font-size:11px;color:#94a3b8;">${b.repo}</div>`
+      : `<strong style="color:#ffffff;">${b.name}</strong>
+         <div style="font-size:11px;color:#64748b;">Acompanhamento NBS</div>`;
+
     return `
       <tr>
-        <td>
-          <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:800;text-decoration:none;">
-            ${b.name} ↗
-          </a>
-          <div style="font-size:11px;color:#94a3b8;">${b.repo}</div>
-        </td>
+        <td>${titleCell}</td>
         <td><strong>${Number(b.progress).toFixed(1)}%</strong> <span style="color:#22d3ee;">(${b.stage})</span></td>
         <td>${b.rtLabel}</td>
         <td>${b.vramReqGb} GB / ${b.ramReqGb} GB</td>
@@ -536,7 +467,7 @@ function renderBuilds() {
 
   list.innerHTML = items.map(({ build: b, fit }, idx) => {
     const isSelected = b.id === state.selectedId;
-    const ghUrl = `https://github.com/${b.repo}`;
+    const ghUrl = getGitHubUrl(b);
     const bars = STAGES.map((_, i) => {
       const w = i < b.stepsDone ? 100 : (i === b.stepsDone ? 45 : 0);
       return `<div class="step-bar"><i style="width:${w}%"></i></div>`;
@@ -549,22 +480,31 @@ function renderBuilds() {
 
     const commitText = state.latestCommits[b.repo] || b.fallbackCommit;
 
+    const headerTitleHtml = ghUrl
+      ? `<a href="${ghUrl}" target="_blank" rel="noopener noreferrer" class="build-title" style="color:#ffffff;text-decoration:none;">
+           ${b.name} ↗
+         </a>
+         <div class="build-repo">
+           <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
+             ${b.repo}
+           </a>
+         </div>`
+      : `<div class="build-title">${b.name}</div>
+         <div class="build-repo" style="color:#64748b;">Monitoramento NBS</div>`;
+
+    const selectBtnHtml = ghUrl
+      ? `<button type="button" class="select-only-btn" data-select-id="${b.id}" style="padding:4px 10px;font-size:11px;border-radius:999px;">
+           Selecionar no Simulador
+         </button>`
+      : "";
+
     return `
       <article class="build-card ${isSelected ? "selected" : ""}" data-id="${b.id}" data-gh="${ghUrl}">
         <div class="build-head">
           <div class="build-id">
             <div class="rank">#${idx + 1}</div>
             <div class="avatar">${b.avatar}</div>
-            <div>
-              <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" class="build-title" style="color:#ffffff;text-decoration:none;">
-                ${b.name} ↗
-              </a>
-              <div class="build-repo">
-                <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
-                  ${b.repo}
-                </a>
-              </div>
-            </div>
+            <div>${headerTitleHtml}</div>
           </div>
           <div class="score-box">
             <div class="score-num">${Number(b.progress).toFixed(1)}%</div>
@@ -576,279 +516,4 @@ function renderBuilds() {
           <span class="badge rt">${b.rtLabel}</span>
           <span class="badge amd">${b.amdFps}</span>
           <span class="badge nv">${b.nvFps}</span>
-          <span class="badge ${fit.cls}">${fit.label}</span>
-          <button type="button" class="select-only-btn" data-select-id="${b.id}" style="padding:4px 10px;font-size:11px;border-radius:999px;">
-            Selecionar no Simulador
-          </button>
-        </div>
-
-        <p class="notes">${b.notes}</p>
-
-        <div class="steps">${bars}</div>
-        <div class="step-labels">${legends}</div>
-
-        <div class="metrics">
-          <div>
-            <div class="m-top"><span class="m-name">Taxa de quadros</span><span class="m-val">${b.fpsText}</span></div>
-            <div class="track"><div class="fill" style="width:${b.fpsPct}%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);"></div></div>
-          </div>
-          <div>
-            <div class="m-top"><span class="m-name">Fidelidade gráfica</span><span class="m-val">${b.fidelityText}</span></div>
-            <div class="track"><div class="fill" style="width:${b.fidelityPct}%;background:linear-gradient(90deg,#f59e0b,#8b5cf6);"></div></div>
-          </div>
-          <div>
-            <div class="m-top"><span class="m-name">Uso de memória</span><span class="m-val">${b.vramReqGb} GB VRAM • ${b.ramReqGb} GB RAM</span></div>
-            <div class="track"><div class="fill" style="width:${b.memPct}%;background:linear-gradient(90deg,#10b981,#8b5cf6);"></div></div>
-          </div>
-        </div>
-
-        <div class="commit-box">
-          <span><strong>Último commit:</strong> <span class="commit-msg">${commitText}</span></span>
-          <span>NBS Setup: ${state.ram} GB RAM / ${state.vram} GB VRAM</span>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  list.querySelectorAll(".select-only-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.selectedId = btn.dataset.selectId;
-      renderRaceway();
-      renderInspector();
-      renderBuilds();
-      showToast("Build selecionada no simulador!");
-    });
-  });
-
-  list.querySelectorAll(".build-card").forEach((card) => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("a") || e.target.closest("button")) return;
-      state.selectedId = card.dataset.id;
-      renderRaceway();
-      renderInspector();
-      renderBuilds();
-      if (card.dataset.gh) {
-        window.open(card.dataset.gh, "_blank", "noopener,noreferrer");
-      }
-    });
-  });
-}
-
-async function syncGitHub() {
-  const info = document.getElementById("syncInfo");
-  const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "Sincronizando rápido...";
-  if (banner) { banner.style.display = "none"; banner.textContent = ""; }
-
-  const results = await Promise.all(
-    BUILDS.map(async (b) => {
-      try {
-        const res = await fetch(`https://api.github.com/repos/${b.repo}/commits?per_page=1`);
-        if (!res.ok) return { repo: b.repo, ok: false };
-        const data = await res.json();
-        const msg = Array.isArray(data) && data[0]?.commit?.message
-          ? String(data[0].commit.message).split("\n")[0]
-          : "Commit sem mensagem";
-        return { repo: b.repo, ok: true, msg };
-      } catch {
-        return { repo: b.repo, ok: false };
-      }
-    })
-  );
-
-  let errors = 0;
-  for (const r of results) {
-    if (r.ok && r.msg) state.latestCommits[r.repo] = r.msg;
-    else errors++;
-  }
-
-  state.lastSyncAt = Date.now();
-  updateLiveTimer();
-
-  const footerMeta = document.getElementById("footerSyncMeta");
-  if (footerMeta) {
-    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    footerMeta.textContent = `Última checagem às ${hora} • ${BUILDS.length} builds monitoradas.`;
-  }
-
-  if (errors > 0 && banner) {
-    banner.style.display = "block";
-    banner.textContent = "Alguns repositórios públicos de exemplo não responderam ou atingiram limite temporário da API; os dados de referência continuam ativos.";
-  }
-
-  renderBuilds();
-}
-
-function applyPreset(presetKey) {
-  const vramEl = document.getElementById("vramSelect");
-  const ramEl = document.getElementById("ramSelect");
-
-  if (presetKey === "entry16") {
-    state.vram = 8;
-    state.ram = 16;
-  } else if (presetKey === "high32") {
-    state.vram = 16;
-    state.ram = 32;
-  } else {
-    state.vram = 12;
-    state.ram = 24;
-  }
-
-  if (vramEl) vramEl.value = String(state.vram);
-  if (ramEl) ramEl.value = String(state.ram);
-
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.preset === presetKey);
-  });
-
-  renderInspector();
-  renderCompare();
-  renderBuilds();
-}
-
-async function copyShareUrl() {
-  const base = `${window.location.origin}${window.location.pathname}`;
-  const targetUrl = `${base}#${state.tab}`;
-  try {
-    await navigator.clipboard.writeText(targetUrl);
-    showToast(`Link copiado: ${targetUrl}`);
-  } catch {
-    showToast(targetUrl);
-  }
-}
-
-async function copyTweetSummary() {
-  const top = [...BUILDS].sort((a, b) => b.progress - a.progress)[0];
-  const fit = evaluateFit(top);
-  const base = `${window.location.origin}${window.location.pathname}`;
-  const text =
-    `Radar GTA VI (NBS) • Top atual: ${top.name} (${Number(top.progress).toFixed(1)}% • ${top.stage})\n` +
-    `Setup teste: ${state.gpu.toUpperCase()} ${state.vram}GB VRAM / ${state.ram}GB RAM -> ${fit.label}\n` +
-    `${base}#${state.tab}`;
-
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast("Resumo pronto para colar no X copiado!");
-  } catch {
-    showToast("Resumo gerado!");
-  }
-}
-
-function bindEvents() {
-  window.addEventListener("hashchange", syncTabFromHash);
-  window.addEventListener("scroll", hideCursorPop, { passive: true });
-  document.addEventListener("mousemove", (e) => {
-    const pop = document.getElementById("cursorPop");
-    if (!pop || !pop.classList.contains("visible")) return;
-    const overTrack = e.target.closest && e.target.closest(".raceway-wrap");
-    if (!overTrack) hideCursorPop();
-  });
-
-  document.querySelectorAll("[data-tab]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      setActiveTab(el.dataset.tab, true);
-    });
-  });
-
-  document.getElementById("popInspectBtn")?.addEventListener("click", () => {
-    setActiveTab("pc-check", true);
-    renderInspector();
-  });
-
-  document.querySelectorAll("#rtFilter button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#rtFilter button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.rt = btn.dataset.rt;
-      renderBuilds();
-    });
-  });
-
-  document.querySelectorAll("#sortFilter button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#sortFilter button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.sort = btn.dataset.sort;
-      renderBuilds();
-    });
-  });
-
-  document.getElementById("gpuVendor")?.addEventListener("change", (e) => {
-    state.gpu = e.target.value;
-    renderInspector();
-    renderCompare();
-    renderBuilds();
-  });
-
-  document.getElementById("vramSelect")?.addEventListener("change", (e) => {
-    state.vram = Number(e.target.value);
-    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-    renderInspector();
-    renderCompare();
-    renderBuilds();
-  });
-
-  document.getElementById("ramSelect")?.addEventListener("change", (e) => {
-    state.ram = Number(e.target.value);
-    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-    renderInspector();
-    renderCompare();
-    renderBuilds();
-  });
-
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
-    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
-  });
-
-  document.querySelectorAll("#logFilters button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#logFilters button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.logcat = btn.dataset.logcat;
-      renderLogs();
-    });
-  });
-
-  document.getElementById("copyLinkBtn")?.addEventListener("click", copyShareUrl);
-  document.getElementById("heroShareBtn")?.addEventListener("click", copyShareUrl);
-  document.getElementById("copyTweetBtn")?.addEventListener("click", copyTweetSummary);
-
-  document.getElementById("obsBtn")?.addEventListener("click", (e) => {
-    state.obs = !state.obs;
-    document.body.classList.toggle("obs-mode", state.obs);
-    e.currentTarget.classList.toggle("active", state.obs);
-  });
-
-  document.getElementById("rotateBtn")?.addEventListener("click", (e) => {
-    state.autoRotate = !state.autoRotate;
-    e.currentTarget.textContent = `Rotação Automática: ${state.autoRotate ? "ON" : "OFF"}`;
-    e.currentTarget.classList.toggle("active", state.autoRotate);
-  });
-
-  document.getElementById("syncBtn")?.addEventListener("click", syncGitHub);
-
-  setInterval(() => {
-    if (!state.autoRotate) return;
-    state.rt = state.rt === "all" ? "off" : (state.rt === "off" ? "on" : "all");
-    document.querySelectorAll("#rtFilter button").forEach((b) => {
-      b.classList.toggle("active", b.dataset.rt === state.rt);
-    });
-    renderBuilds();
-  }, 15000);
-
-  setInterval(syncGitHub, AUTO_SYNC_MS);
-}
-
-updateLiveTimer();
-setInterval(updateLiveTimer, 1000);
-bindEvents();
-syncTabFromHash();
-renderKpis();
-renderRaceway();
-renderInspector();
-renderCompare();
-renderLogs();
-renderBuilds();
-syncGitHub();
+          <span class="badge
