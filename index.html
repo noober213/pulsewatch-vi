@@ -30,7 +30,7 @@
       background:
         radial-gradient(1000px 460px at 78% -6%, rgba(139, 92, 246, 0.22), transparent 60%),
         radial-gradient(760px 400px at 15% 8%, rgba(245, 158, 11, 0.12), transparent 58%),
-        linear-gradient(180deg, rgba(7, 8, 14, 0.88), rgba(7, 8, 14, 0.98)),
+        linear-gradient(180deg, rgba(7, 8, 14, 0.9), rgba(7, 8, 14, 0.99)),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -51,14 +51,14 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 13px 24px;
-      background: rgba(7, 8, 14, 0.9);
+      background: rgba(7, 8, 14, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
     }
@@ -103,7 +103,7 @@
 
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-    .nav-link, button, select {
+    button, select {
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
@@ -112,51 +112,44 @@
       border: 1px solid var(--line);
       border-radius: 9px;
       padding: 8px 12px;
-      text-decoration: none;
     }
 
-    .nav-link, button { cursor: pointer; transition: 0.16s ease; display: inline-flex; align-items: center; gap: 6px; }
-    .nav-link:hover, button:hover { border-color: var(--line-nbs); background: var(--surface-3); transform: translateY(-1px); }
-    .nav-link.active, button.active {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(245, 158, 11, 0.18));
+    button { cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 6px; }
+    button:hover { border-color: var(--line-nbs); background: var(--surface-3); transform: translateY(-1px); }
+    button.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(245, 158, 11, 0.18));
       border-color: var(--nbs);
-      color: #f5f3ff;
+      color: #ffffff;
     }
 
     .obs-mode .hide-in-obs { display: none !important; }
 
-    .wrap { max-width: 1380px; margin: 0 auto; padding: 24px 24px 72px; }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 22px 24px 72px; }
 
     .hero-stage {
       display: grid;
       grid-template-columns: 1.35fr 0.95fr;
       gap: 20px;
       align-items: stretch;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     @media (max-width: 1020px) { .hero-stage { grid-template-columns: 1fr; } }
 
-    .social-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .social-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .pill-btn {
-      background: rgba(21, 27, 46, 0.85);
+      background: rgba(21, 27, 46, 0.88);
       border: 1px solid var(--line);
       border-radius: 999px;
       padding: 7px 14px;
       font-size: 12px;
       font-weight: 700;
       color: #e2e8f0;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.16s ease;
     }
-    .pill-btn:hover { border-color: var(--nbs); background: var(--nbs-soft); }
     .pill-btn.nbs-cta { border-color: var(--line-nbs); background: linear-gradient(90deg, rgba(139, 92, 246, 0.25), rgba(99, 102, 241, 0.2)); }
 
     .hero-h1 {
-      font-size: clamp(38px, 6.2vw, 68px);
+      font-size: clamp(36px, 5.8vw, 64px);
       font-weight: 950;
       line-height: 0.98;
       letter-spacing: -0.04em;
@@ -164,9 +157,9 @@
     }
 
     .hero-verdict {
-      font-size: clamp(32px, 4.8vw, 52px);
+      font-size: clamp(30px, 4.5vw, 48px);
       font-weight: 950;
-      line-height: 1.04;
+      line-height: 1.05;
       letter-spacing: -0.03em;
       margin-top: 6px;
       background: linear-gradient(90deg, var(--gold), var(--rose), var(--nbs));
@@ -176,22 +169,20 @@
     }
 
     .hero-desc {
-      margin-top: 14px;
+      margin-top: 12px;
       max-width: 640px;
-      font-size: 15px;
+      font-size: 14px;
       color: #cbd5e1;
-      line-height: 1.55;
     }
+    .hero-desc strong { color: #fff; }
 
-    .hero-desc strong { color: #fff; font-weight: 800; }
-
-    .side-stack { display: flex; flex-direction: column; gap: 14px; }
+    .side-stack { display: flex; flex-direction: column; gap: 12px; }
 
     .timer-card {
       background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 19, 32, 0.95));
       border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 16px 18px;
     }
 
     .timer-tag {
@@ -209,12 +200,12 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
       text-align: center;
     }
 
     .clock-num {
-      font-size: clamp(22px, 3vw, 32px);
+      font-size: clamp(20px, 2.8vw, 30px);
       font-weight: 950;
       font-variant-numeric: tabular-nums;
       color: #fff;
@@ -229,45 +220,161 @@
       margin-top: 3px;
     }
 
-    .timer-foot { margin-top: 12px; font-size: 12px; color: #cbd5e1; }
-    .timer-sub { margin-top: 4px; font-size: 11px; color: var(--muted); }
+    .timer-foot { margin-top: 10px; font-size: 12px; color: #cbd5e1; }
 
     .pinned-card {
-      background: linear-gradient(180deg, rgba(29, 38, 64, 0.72), rgba(15, 19, 32, 0.96));
+      background: linear-gradient(180deg, rgba(29, 38, 64, 0.75), rgba(15, 19, 32, 0.96));
       border: 1px solid var(--line-nbs);
       border-radius: 16px;
-      padding: 16px 20px;
+      padding: 14px 18px;
     }
 
-    .pinned-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .pin-badge { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; }
-    .pin-time { font-size: 11px; color: var(--muted); }
+    .pin-text { font-size: 13px; color: #e2e8f0; margin-top: 6px; }
 
-    .pin-author-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .pin-avatar {
+    /* Cards de resumo estilo referência */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) { .summary-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .summary-strip { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .kpi-val { font-size: 24px; font-weight: 950; color: #ffffff; line-height: 1.1; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+    /* Pista de corrida interativa */
+    .track-board {
+      position: relative;
+      background: linear-gradient(180deg, rgba(21, 27, 46, 0.92), rgba(15, 19, 32, 0.98));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .track-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .track-title { font-size: 14px; font-weight: 850; color: #f8fafc; }
+    .track-hint { font-size: 12px; color: var(--muted); }
+
+    .raceway-wrap {
+      position: relative;
+      padding: 46px 10px 36px;
+    }
+
+    .marker-node {
+      position: absolute;
+      top: 6px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.15s ease;
+    }
+
+    .marker-node:hover, .marker-node.active { transform: translateX(-50%) translateY(-3px); z-index: 10; }
+
+    .marker-chip {
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      background: linear-gradient(135deg, var(--nbs), var(--gold));
-      color: #090b12;
-      font-weight: 900;
-      font-size: 12px;
+      background: var(--surface-3);
+      border: 2px solid rgba(148, 163, 184, 0.45);
       display: grid;
       place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
-    .pin-name { font-size: 13px; font-weight: 800; }
-    .pin-tag {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--nbs-soft);
-      color: #ddd6fe;
-      border: 1px solid var(--line-nbs);
-      margin-left: 6px;
-    }
-    .pin-text { font-size: 13px; color: #e2e8f0; }
 
+    .marker-node.active .marker-chip {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, var(--nbs), var(--cyan));
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
+    }
+
+    .marker-stem {
+      width: 2px;
+      height: 12px;
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    .raceway-bar {
+      position: relative;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .raceway-fill {
+      position: relative;
+      height: 100%;
+      width: 66%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #22d3ee 45%, #8b5cf6 100%);
+      overflow: hidden;
+    }
+
+    .raceway-fill::after,
+    .step-bar > i::after,
+    .fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 52%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: pulseBeam 2.1s infinite ease-in-out;
+    }
+
+    .milestone-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .milestone-ticks strong { color: #e2e8f0; display: block; font-size: 13px; }
+
+    .hover-popover {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(7, 8, 14, 0.78);
+      border: 1px solid var(--line-nbs);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    /* Abas clicáveis */
     .tabs-bar {
       display: flex;
       flex-wrap: wrap;
@@ -294,12 +401,12 @@
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(245, 158, 11, 0.16));
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(245, 158, 11, 0.18));
       border-color: var(--nbs);
       color: #ffffff;
     }
 
-    .tab-panel { display: none; scroll-margin-top: 86px; }
+    .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     .panel-grid {
@@ -312,7 +419,7 @@
     @media (max-width: 980px) { .panel-grid { grid-template-columns: 1fr; } }
 
     .panel {
-      background: linear-gradient(180deg, rgba(21, 27, 46, 0.88), rgba(15, 19, 32, 0.98));
+      background: linear-gradient(180deg, rgba(21, 27, 46, 0.9), rgba(15, 19, 32, 0.98));
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 18px 20px;
@@ -440,7 +547,7 @@
 
     .notes { margin-top: 12px; font-size: 13px; color: #cbd5e1; }
 
-    /* Barras de etapas mais gordinhas e vivas */
+    /* Barras de etapas bem gordinhas */
     .steps {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -450,7 +557,7 @@
 
     .step-bar {
       position: relative;
-      height: 15px;
+      height: 16px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.16);
       border: 1px solid rgba(148, 163, 184, 0.14);
@@ -463,16 +570,6 @@
       height: 100%;
       background: linear-gradient(90deg, var(--nbs), var(--cyan));
       overflow: hidden;
-    }
-
-    .step-bar > i::after,
-    .fill::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 52%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-      animation: pulseBeam 2.1s infinite ease-in-out;
     }
 
     .step-labels { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
@@ -492,10 +589,10 @@
     .m-name { font-weight: 800; color: #e2e8f0; }
     .m-val { color: var(--muted); }
 
-    /* Barras de métricas mais gordinhas */
+    /* Barras de métricas bem gordinhas */
     .track {
       position: relative;
-      height: 14px;
+      height: 15px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.16);
       border: 1px solid rgba(148, 163, 184, 0.12);
@@ -553,7 +650,7 @@
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 50;
+      z-index: 60;
       background: var(--surface-3);
       border: 1px solid var(--nbs);
       color: var(--text);
@@ -596,7 +693,7 @@
       <div>
         <div class="social-pills">
           <button type="button" class="pill-btn nbs-cta" data-tab="pc-check">⚡ Simular meu Setup</button>
-          <button type="button" class="pill-btn" data-tab="race">🏁 Corrida de Builds</button>
+          <button type="button" class="pill-btn" data-tab="compare">⚖️ Comparar Builds</button>
           <button type="button" class="pill-btn" id="heroShareBtn">🔗 Copiar URL da Aba</button>
         </div>
 
@@ -604,8 +701,8 @@
         <div class="hero-verdict">Mais ou menos.</div>
 
         <p class="hero-desc">
-          Painel interativo da <strong>NBS</strong> para acompanhar builds de PC — com <strong>barras de telemetria vivas</strong>,
-          simulador de hardware, comparador lado a lado e feed de notas pronto para X e <strong>OBS</strong>.
+          Radar da <strong>NBS</strong> com 7 builds monitoradas, <strong>pista interativa</strong> por porcentagem,
+          simulador de hardware e <strong>barras de telemetria vivas</strong> para X e <strong>OBS</strong>.
         </p>
       </div>
 
@@ -619,28 +716,67 @@
             <div><div class="clock-num" id="tSecs">00</div><div class="clock-lbl">SEG</div></div>
           </div>
           <div class="timer-foot">Tempo decorrido desde o marco inicial de testes das builds.</div>
-          <div class="timer-sub">Para a % subir de verdade, atualize <strong>progress</strong> no <strong>app.js</strong>.</div>
         </div>
 
         <div class="pinned-card">
-          <div class="pinned-top">
-            <span class="pin-badge">★ DESTAQUE NBS</span>
-            <span class="pin-time">Curadoria ativa</span>
-          </div>
-          <div class="pin-author-row">
-            <div class="pin-avatar">NBS</div>
-            <div>
-              <span class="pin-name">NBS Lab</span>
-              <span class="pin-tag">TELEMETRIA</span>
-            </div>
-          </div>
+          <span class="pin-badge">★ DESTAQUE NBS</span>
           <p class="pin-text">
-            Clique nas abas abaixo para alternar entre <strong>Corrida</strong>, <strong>Simulador</strong>, <strong>Comparador</strong> e <strong>Logs NBS</strong> — cada aba tem seu link direto com <code>#</code>.
+            Passe o mouse ou clique nos marcadores da pista abaixo para inspecionar cada build, ou troque de aba para simular seu PC e comparar lado a lado.
           </p>
         </div>
       </div>
     </section>
 
+    <section class="summary-strip hide-in-obs">
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiStage">Jogável</div>
+        <div class="kpi-lbl">Marco mais avançado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiAvg">63.0%</div>
+        <div class="kpi-lbl">Média do top 3</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiTesters">1.300</div>
+        <div class="kpi-lbl">Testadores (referência)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="kpiCount">7</div>
+        <div class="kpi-lbl">Versões no ranking</div>
+      </div>
+    </section>
+
+    <!-- PISTA INTERATIVA COM MARCADORES E POPOVER -->
+    <section class="track-board hide-in-obs">
+      <div class="track-header">
+        <div class="track-title">NBS Pista de Progresso • Posição por %</div>
+        <div class="track-hint">Passe o mouse ou clique em um marcador para ver detalhes</div>
+      </div>
+
+      <div class="raceway-wrap">
+        <div id="racewayMarkers"></div>
+        <div class="raceway-bar">
+          <div class="raceway-fill" id="racewayFill"></div>
+        </div>
+      </div>
+
+      <div class="milestone-ticks">
+        <div><strong>6%</strong>Exe rodando</div>
+        <div><strong>18%</strong>Menu principal</div>
+        <div><strong>30%</strong>No mundo / Jogável</div>
+        <div><strong>65%+</strong>Escala de referência</div>
+      </div>
+
+      <div class="hover-popover" id="racePopover">
+        <div>
+          <strong id="popTitle">Eikkapine's AMD Victory Build · 64.4%</strong>
+          <div style="color:#94a3b8;font-size:12px;" id="popMeta">Jogável • RT desligado • 145 testadores</div>
+        </div>
+        <button type="button" id="popInspectBtn">Abrir no Simulador</button>
+      </div>
+    </section>
+
+    <!-- ABAS CLICÁVEIS -->
     <div class="tabs-bar hide-in-obs" role="tablist" aria-label="Abas NBS Telemetry">
       <div class="tab-group">
         <button type="button" class="tab-btn active" data-tab="race">🏁 Corrida (#race)</button>
@@ -736,7 +872,7 @@
         <div class="kicker">NBS Comparador</div>
         <div class="panel-h2">Comparativo Direto Entre Builds</div>
         <p class="panel-copy">
-          Veja lado a lado estágio, modo RT, exigência de VRAM/RAM e margem calculada para o setup atual (<span id="cmpSetupTag">AMD • 12 GB VRAM • 24 GB RAM</span>).
+          Compare estágio, modo RT, exigência de VRAM/RAM e margem calculada para o setup atual (<span id="cmpSetupTag">AMD • 12 GB VRAM • 24 GB RAM</span>).
         </p>
 
         <div style="overflow-x:auto;">
@@ -763,7 +899,7 @@
         <div class="kicker">NBS Diário Técnico</div>
         <div class="panel-h2">Notas e Leituras Recentes</div>
         <p class="panel-copy">
-          Filtre os pontos de atenção da comunidade para montar threads e posts rápidos no X.
+          Filtre os pontos de atenção para montar posts rápidos no X.
         </p>
 
         <div class="btn-row" id="logFilters">
