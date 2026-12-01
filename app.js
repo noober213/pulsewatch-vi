@@ -1,4 +1,4 @@
-// Altere "progress", "stage" e "stepsDone" aqui sempre que uma build avançar de verdade.
+// Porcentagens e estágios atualizados sob demanda quando você pedir para ajustar.
 const BUILDS = [
   {
     id: "victory-amd",
@@ -189,28 +189,29 @@ const LOG_ENTRIES = [
     id: "l1",
     cat: "memoria",
     tag: "MEMÓRIA • VRAM & RAM",
-    time: "Radar NBS",
+    time: "Radar GTA VI • NBS",
     text: "Builds no topo do ranking ainda exigem bastante RAM e VRAM; setups com 16 GB de RAM e 8 GB de VRAM costumam ter margem apertada."
   },
   {
     id: "l2",
     cat: "estabilidade",
     tag: "ESTABILIDADE • FPS",
-    time: "Radar NBS",
+    time: "Radar GTA VI • NBS",
     text: "Mesmo quando uma build atinge o estágio Jogável, a taxa média de quadros ainda fica baixa para sessões longas."
   },
   {
     id: "l3",
     cat: "memoria",
-    tag: "PISTA NBS • INTERATIVA",
-    time: "Radar NBS",
-    text: "Use a pista interativa no topo para clicar ou passar o mouse nos marcadores e comparar posições de forma visual."
+    tag: "PISTA • INTERATIVA",
+    time: "Radar GTA VI • NBS",
+    text: "Passe o mouse nos marcadores da pista para ver o balão detalhado e clique para selecionar a build no simulador."
   }
 ];
 
 const STAGES = ["Exe rodando", "Primeiro frame", "Menu principal", "No mundo", "Jogável"];
 const VALID_TABS = ["race", "pc-check", "compare", "logs"];
 const MILESTONE_START_MS = new Date("2026-11-23T11:36:00-03:00").getTime();
+const AUTO_SYNC_MS = 5 * 60 * 1000;
 
 const state = {
   tab: "race",
@@ -334,10 +335,14 @@ function renderRaceway() {
   }
 
   markersEl.innerHTML = BUILDS.map((b) => {
-    const leftPct = Math.min(94, Math.max(6, (b.progress / 75) * 100));
+    const leftPct = Math.min(92, Math.max(8, (b.progress / 75) * 100));
     const isSel = b.id === state.selectedId;
     return `
-      <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}%;" data-id="${b.id}" title="${b.name} • ${b.progress.toFixed(1)}%">
+      <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}%;" data-id="${b.id}">
+        <div class="marker-tooltip">
+          <div class="tip-head">${b.name} <span>· ${b.progress.toFixed(1)}%</span></div>
+          <div class="tip-sub">${b.stage} • ${b.rtLabel} • ${b.testers} testadores</div>
+        </div>
         <div class="marker-chip">${b.avatar}</div>
         <div class="marker-stem"></div>
       </div>
@@ -373,7 +378,7 @@ function renderInspector() {
   const gpuLabel = state.gpu === "amd" ? "AMD Radeon" : "NVIDIA GeForce";
   if (cmpTag) cmpTag.textContent = `${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM`;
 
-  if (titleEl) titleEl.textContent = `NBS • ${selected.name}`;
+  if (titleEl) titleEl.textContent = `${selected.name} • NBS`;
   if (sumEl) {
     sumEl.textContent = `Setup selecionado: ${gpuLabel} • ${state.vram} GB VRAM • ${state.ram} GB RAM.`;
   }
@@ -475,7 +480,7 @@ function renderBuilds() {
         </div>
 
         <div class="badges">
-          <span class="badge nbs-tag">NBS Telemetry</span>
+          <span class="badge nbs-tag">NBS</span>
           <span class="badge rt">${b.rtLabel}</span>
           <span class="badge amd">${b.amdFps}</span>
           <span class="badge nv">${b.nvFps}</span>
@@ -523,7 +528,7 @@ function renderBuilds() {
 async function syncGitHub() {
   const info = document.getElementById("syncInfo");
   const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "NBS Radar • Consultando GitHub...";
+  if (info) info.textContent = "Sincronizando com GitHub...";
   if (banner) { banner.style.display = "none"; banner.textContent = ""; }
 
   let errors = 0;
@@ -545,11 +550,11 @@ async function syncGitHub() {
   }
 
   const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  if (info) info.textContent = `NBS Telemetry • Atualizado às ${hora}`;
+  if (info) info.textContent = `Atualizado às ${hora} • Auto 5 min`;
 
   if (errors > 0 && banner) {
     banner.style.display = "block";
-    banner.textContent = "Alguns repositórios de exemplo não existem no GitHub público ou atingiram limite da API; os dados de referência continuam ativos.";
+    banner.textContent = "Alguns repositórios públicos de exemplo não responderam ou atingiram limite temporário da API; os dados de referência continuam ativos.";
   }
 
   renderBuilds();
@@ -598,7 +603,7 @@ async function copyTweetSummary() {
   const fit = evaluateFit(top);
   const base = `${window.location.origin}${window.location.pathname}`;
   const text =
-    `NBS Telemetry VI • Top atual: ${top.name} (${Number(top.progress).toFixed(1)}% • ${top.stage})\n` +
+    `Radar GTA VI (NBS) • Top atual: ${top.name} (${Number(top.progress).toFixed(1)}% • ${top.stage})\n` +
     `Setup teste: ${state.gpu.toUpperCase()} ${state.vram}GB VRAM / ${state.ram}GB RAM -> ${fit.label}\n` +
     `${base}#${state.tab}`;
 
@@ -705,6 +710,8 @@ function bindEvents() {
     });
     renderBuilds();
   }, 15000);
+
+  setInterval(syncGitHub, AUTO_SYNC_MS);
 }
 
 updateLiveTimer();
