@@ -2,7 +2,7 @@
 const BUILDS = [
   {
     id: "victory-amd",
-    avatar: "NBS-1",
+    avatar: "VA",
     name: "Eikkapine's AMD Victory Build",
     repo: "eikkapine/victory-amd",
     rtEnabled: false,
@@ -28,7 +28,7 @@ const BUILDS = [
   },
   {
     id: "foxhound",
-    avatar: "FX",
+    avatar: "FH",
     name: "foxhound",
     repo: "readmet3xt-lab/foxhound",
     rtEnabled: true,
@@ -133,7 +133,7 @@ const BUILDS = [
   {
     id: "nbs-pulse-core",
     avatar: "PC",
-    name: "NBS Pulse Core",
+    name: "Pulse Core",
     repo: "nbs-telemetry/pulse-core",
     rtEnabled: false,
     rtLabel: "RT desligado",
@@ -211,7 +211,7 @@ const LOG_ENTRIES = [
 const STAGES = ["Exe rodando", "Primeiro frame", "Menu principal", "No mundo", "Jogável"];
 const VALID_TABS = ["race", "pc-check", "compare", "logs"];
 const MILESTONE_START_MS = new Date("2026-11-23T11:36:00-03:00").getTime();
-const AUTO_SYNC_MS = 5 * 60 * 1000;
+const AUTO_SYNC_MS = 60 * 1000;
 
 const state = {
   tab: "race",
@@ -224,6 +224,7 @@ const state = {
   selectedId: "victory-amd",
   obs: false,
   autoRotate: false,
+  lastSyncAt: null,
   latestCommits: {}
 };
 
@@ -247,6 +248,14 @@ function updateLiveTimer() {
   if (hEl) hEl.textContent = pad2(hours);
   if (mEl) mEl.textContent = pad2(mins);
   if (sEl) sEl.textContent = pad2(secs);
+
+  const info = document.getElementById("syncInfo");
+  if (info && state.lastSyncAt) {
+    const agoSec = Math.max(0, Math.floor((Date.now() - state.lastSyncAt) / 1000));
+    if (agoSec < 10) info.textContent = "Atualizado agora • Auto 60s";
+    else if (agoSec < 60) info.textContent = `Atualizado há ${agoSec}s • Auto 60s`;
+    else info.textContent = `Atualizado há ${Math.floor(agoSec / 60)} min • Auto 60s`;
+  }
 }
 
 function showToast(msg) {
@@ -327,15 +336,26 @@ function renderKpis() {
 function renderRaceway() {
   const markersEl = document.getElementById("racewayMarkers");
   const fillEl = document.getElementById("racewayFill");
+  const pctLabel = document.getElementById("racewayPctLabel");
   if (!markersEl) return;
 
+  const sortedByPos = [...BUILDS].sort((a, b) => a.progress - b.progress);
   const maxP = Math.max(...BUILDS.map((b) => b.progress), 70);
-  if (fillEl) {
-    fillEl.style.width = `${Math.min(100, Math.max(18, (maxP / 75) * 100))}%`;
-  }
+  const barPct = Math.min(100, Math.max(18, (maxP / 75) * 100));
 
-  markersEl.innerHTML = BUILDS.map((b) => {
-    const leftPct = Math.min(92, Math.max(8, (b.progress / 75) * 100));
+  if (fillEl) fillEl.style.width = `${barPct}%`;
+  if (pctLabel) pctLabel.textContent = `${maxP.toFixed(1)}%`;
+
+  // Espaçamento mínimo entre marcadores para não encavalar na barra
+  let lastLeft = 0;
+  const positioned = sortedByPos.map((b) => {
+    const rawLeft = Math.min(92, Math.max(8, (b.progress / 75) * 100));
+    const leftPct = Math.min(93, Math.max(rawLeft, lastLeft + 11.5));
+    lastLeft = leftPct;
+    return { build: b, leftPct };
+  });
+
+  markersEl.innerHTML = positioned.map(({ build: b, leftPct }) => {
     const isSel = b.id === state.selectedId;
     return `
       <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}%;" data-id="${b.id}">
@@ -480,7 +500,6 @@ function renderBuilds() {
         </div>
 
         <div class="badges">
-          <span class="badge nbs-tag">NBS</span>
           <span class="badge rt">${b.rtLabel}</span>
           <span class="badge amd">${b.amdFps}</span>
           <span class="badge nv">${b.nvFps}</span>
@@ -528,29 +547,33 @@ function renderBuilds() {
 async function syncGitHub() {
   const info = document.getElementById("syncInfo");
   const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "Sincronizando com GitHub...";
+  if (info) info.textContent = "Sincronizando rápido...";
   if (banner) { banner.style.display = "none"; banner.textContent = ""; }
 
+  const results = await Promise.all(
+    BUILDS.map(async (b) => {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${b.repo}/commits?per_page=1`);
+        if (!res.ok) return { repo: b.repo, ok: false };
+        const data = await res.json();
+        const msg = Array.isArray(data) && data[0]?.commit?.message
+          ? String(data[0].commit.message).split("\n")[0]
+          : "Commit sem mensagem";
+        return { repo: b.repo, ok: true, msg };
+      } catch {
+        return { repo: b.repo, ok: false };
+      }
+    })
+  );
+
   let errors = 0;
-  for (const b of BUILDS) {
-    try {
-      const res = await fetch(`https://api.github.com/repos/${b.repo}/commits?per_page=1`);
-      if (!res.ok) {
-        errors++;
-        continue;
-      }
-      const data = await res.json();
-      if (Array.isArray(data) && data[0] && data[0].commit) {
-        const msg = String(data[0].commit.message || "").split("\n")[0];
-        state.latestCommits[b.repo] = msg || "Commit sem mensagem";
-      }
-    } catch {
-      errors++;
-    }
+  for (const r of results) {
+    if (r.ok && r.msg) state.latestCommits[r.repo] = r.msg;
+    else errors++;
   }
 
-  const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  if (info) info.textContent = `Atualizado às ${hora} • Auto 5 min`;
+  state.lastSyncAt = Date.now();
+  updateLiveTimer();
 
   if (errors > 0 && banner) {
     banner.style.display = "block";
