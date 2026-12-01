@@ -879,6 +879,9 @@ function bindEvents() {
     if (!pop || !pop.classList.contains("visible")) return;
     const overTrack = e.target.closest && e.target.closest(".raceway-wrap");
     if (!overTrack) hideCursorPop();
+    window.addEventListener("resize", () => {
+  renderRaceway();
+}, { passive: true });
   });
 
   document.querySelectorAll("[data-tab]").forEach((el) => {
