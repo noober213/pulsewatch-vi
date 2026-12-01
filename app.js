@@ -873,14 +873,15 @@ async function copyTweetSummary() {
 function bindEvents() {
   window.addEventListener("hashchange", syncTabFromHash);
   window.addEventListener("scroll", hideCursorPop, { passive: true });
+  window.addEventListener("resize", () => {
+    renderRaceway();
+  }, { passive: true });
+
   document.addEventListener("mousemove", (e) => {
     const pop = document.getElementById("cursorPop");
     if (!pop || !pop.classList.contains("visible")) return;
     const overTrack = e.target.closest && e.target.closest(".raceway-wrap");
     if (!overTrack) hideCursorPop();
-    window.addEventListener("resize", () => {
-  renderRaceway();
-}, { passive: true });
   });
 
   document.querySelectorAll("[data-tab]").forEach((el) => {
