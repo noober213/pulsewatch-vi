@@ -2,7 +2,7 @@
 const BUILDS = [
   {
     id: "victory-amd",
-    avatar: "NBS-01",
+    avatar: "NBS-1",
     name: "Eikkapine's AMD Victory Build",
     repo: "eikkapine/victory-amd",
     rtEnabled: false,
@@ -10,6 +10,7 @@ const BUILDS = [
     progress: 64.4,
     stage: "Jogável",
     stepsDone: 3,
+    testers: 145,
     amdFps: "AMD · 14.9 fps",
     nvFps: "NVIDIA · 5.7 fps",
     estAmdBase: 14.9,
@@ -21,13 +22,13 @@ const BUILDS = [
     vramReqGb: 13.2,
     ramReqGb: 27,
     memPct: 76,
-    notes: "145 testadores • 39 com provas • etapa mais avançada confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
+    notes: "145 testadores • 39 com provas • etapa confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
     verdict: "Exige bastante memória de vídeo e RAM; vantagem clara no recorte AMD nos testes atuais.",
     fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   },
   {
     id: "foxhound",
-    avatar: "NBS-02",
+    avatar: "FX",
     name: "foxhound",
     repo: "readmet3xt-lab/foxhound",
     rtEnabled: true,
@@ -35,6 +36,7 @@ const BUILDS = [
     progress: 61.8,
     stage: "Jogável",
     stepsDone: 3,
+    testers: 112,
     amdFps: "AMD · 16.8 fps",
     nvFps: "NVIDIA · 12.0 fps",
     estAmdBase: 16.8,
@@ -49,6 +51,136 @@ const BUILDS = [
     notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quedas bruscas",
     verdict: "Menor exigência de RAM/VRAM que a build principal, ainda em faixa baixa de quadros para sessões longas.",
     fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+  },
+  {
+    id: "dexnom-vi",
+    avatar: "DN",
+    name: "DexNom",
+    repo: "dexnom-lab/dexnom-vi",
+    rtEnabled: false,
+    rtLabel: "RT desligado",
+    progress: 44.8,
+    stage: "Jogável",
+    stepsDone: 3,
+    testers: 56,
+    amdFps: "AMD · 13.4 fps",
+    nvFps: "NVIDIA · 8.9 fps",
+    estAmdBase: 13.4,
+    estNvBase: 8.9,
+    fpsPct: 41,
+    fpsText: "12.6 fps (10.5–14.8)",
+    fidelityPct: 57,
+    fidelityText: "57% • otimização de shaders em andamento",
+    vramReqGb: 10.5,
+    ramReqGb: 20,
+    memPct: 58,
+    notes: "56 testadores • foco em carregamento rápido e redução de stutters iniciais",
+    verdict: "Consumo intermediário de memória; bom candidato para acompanhar evolução em setups médios.",
+    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+  },
+  {
+    id: "whiplash-proj",
+    avatar: "Wh",
+    name: "Project Whiplash",
+    repo: "whiplash-pc/project-whiplash",
+    rtEnabled: false,
+    rtLabel: "RT desligado",
+    progress: 38.2,
+    stage: "No mundo",
+    stepsDone: 3,
+    testers: 88,
+    amdFps: "AMD · 11.8 fps",
+    nvFps: "NVIDIA · 9.4 fps",
+    estAmdBase: 11.8,
+    estNvBase: 9.4,
+    fpsPct: 36,
+    fpsText: "11.2 fps (9.0–13.5)",
+    fidelityPct: 52,
+    fidelityText: "52% • exploração aberta com quedas em áreas densas",
+    vramReqGb: 9.8,
+    ramReqGb: 18,
+    memPct: 52,
+    notes: "88 testadores • exploração em mundo aberto em validação contínua",
+    verdict: "Exigência mais moderada de memória, mas ainda sensível a áreas de alta densidade.",
+    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+  },
+  {
+    id: "dark-victory",
+    avatar: "DV",
+    name: "Dark Victory",
+    repo: "darkvictory-dev/dark-victory",
+    rtEnabled: true,
+    rtLabel: "RT ligado",
+    progress: 32.5,
+    stage: "No mundo",
+    stepsDone: 2,
+    testers: 64,
+    amdFps: "AMD · 10.5 fps",
+    nvFps: "NVIDIA · 11.2 fps",
+    estAmdBase: 10.5,
+    estNvBase: 11.2,
+    fpsPct: 32,
+    fpsText: "10.8 fps (8.5–12.9)",
+    fidelityPct: 59,
+    fidelityText: "59% • reflexos e sombras sob ajuste",
+    vramReqGb: 12.0,
+    ramReqGb: 22,
+    memPct: 68,
+    notes: "64 testadores • testes de renderização noturna e reflexos ativos",
+    verdict: "Peso extra de memória por conta de recursos de iluminação/reflexos ativos.",
+    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+  },
+  {
+    id: "nbs-pulse-core",
+    avatar: "PC",
+    name: "NBS Pulse Core",
+    repo: "nbs-telemetry/pulse-core",
+    rtEnabled: false,
+    rtLabel: "RT desligado",
+    progress: 24.0,
+    stage: "Menu principal",
+    stepsDone: 2,
+    testers: 42,
+    amdFps: "AMD · 19.0 fps",
+    nvFps: "NVIDIA · 16.5 fps",
+    estAmdBase: 19.0,
+    estNvBase: 16.5,
+    fpsPct: 28,
+    fpsText: "18.0 fps (menus/transição)",
+    fidelityPct: 45,
+    fidelityText: "45% • em transição para testes de mundo",
+    vramReqGb: 8.0,
+    ramReqGb: 16,
+    memPct: 44,
+    notes: "42 testadores • foco em estabilidade de inicialização e telemetria limpa",
+    verdict: "Perfil leve em memória de referência, ainda em fase inicial de exploração.",
+    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+  },
+  {
+    id: "vortex-loader",
+    avatar: "VL",
+    name: "Vortex Compatibility Layer",
+    repo: "vortex-compat/vortex-layer",
+    rtEnabled: true,
+    rtLabel: "RT ligado",
+    progress: 15.6,
+    stage: "Primeiro frame",
+    stepsDone: 1,
+    testers: 29,
+    amdFps: "AMD · 9.2 fps",
+    nvFps: "NVIDIA · 10.1 fps",
+    estAmdBase: 9.2,
+    estNvBase: 10.1,
+    fpsPct: 20,
+    fpsText: "9.6 fps (testes iniciais)",
+    fidelityPct: 38,
+    fidelityText: "38% • estágio inicial de captura de frame",
+    vramReqGb: 8.5,
+    ramReqGb: 16,
+    memPct: 46,
+    notes: "29 testadores • validação inicial de pipeline e captura de quadros",
+    verdict: "Ainda em estágio inicial; acompanhar commits futuros antes de tirar conclusões de jogabilidade.",
+    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
   }
 ];
 
@@ -58,21 +190,21 @@ const LOG_ENTRIES = [
     cat: "memoria",
     tag: "MEMÓRIA • VRAM & RAM",
     time: "Radar NBS",
-    text: "Builds atuais ainda pressionam bastante a memória do sistema e da GPU; setups com margem menor devem ficar atentos a paginação e quedas de estabilidade."
+    text: "Builds no topo do ranking ainda exigem bastante RAM e VRAM; setups com 16 GB de RAM e 8 GB de VRAM costumam ter margem apertada."
   },
   {
     id: "l2",
     cat: "estabilidade",
     tag: "ESTABILIDADE • FPS",
     time: "Radar NBS",
-    text: "Apesar de alcançar o estágio Jogável nos relatos, a taxa de quadros ainda fica na casa de ~14–17 fps nos cenários medidos — cenário mais de teste/acompanhamento do que jogatina fluida."
+    text: "Mesmo quando uma build atinge o estágio Jogável, a taxa média de quadros ainda fica baixa para sessões longas."
   },
   {
     id: "l3",
     cat: "memoria",
-    tag: "COMPARATIVO • GPU",
+    tag: "PISTA NBS • INTERATIVA",
     time: "Radar NBS",
-    text: "Use a aba Comparador (#compare) para cruzar a folga de memória do seu setup com cada build antes de postar análise no X."
+    text: "Use a pista interativa no topo para clicar ou passar o mouse nos marcadores e comparar posições de forma visual."
   }
 ];
 
@@ -172,6 +304,62 @@ function evaluateFit(build) {
 
 function formatDelta(val, unit) {
   return val >= 0 ? `+${val} ${unit}` : `${val} ${unit}`;
+}
+
+function renderKpis() {
+  const sorted = [...BUILDS].sort((a, b) => b.progress - a.progress);
+  const top3 = sorted.slice(0, 3);
+  const avg = top3.reduce((acc, item) => acc + item.progress, 0) / Math.max(1, top3.length);
+  const testersSum = BUILDS.reduce((acc, item) => acc + (item.testers || 0), 0);
+
+  const stageEl = document.getElementById("kpiStage");
+  const avgEl = document.getElementById("kpiAvg");
+  const testersEl = document.getElementById("kpiTesters");
+  const countEl = document.getElementById("kpiCount");
+
+  if (stageEl) stageEl.textContent = sorted[0]?.stage || "Jogável";
+  if (avgEl) avgEl.textContent = `${avg.toFixed(1)}%`;
+  if (testersEl) testersEl.textContent = testersSum.toLocaleString("pt-BR");
+  if (countEl) countEl.textContent = String(BUILDS.length);
+}
+
+function renderRaceway() {
+  const markersEl = document.getElementById("racewayMarkers");
+  const fillEl = document.getElementById("racewayFill");
+  if (!markersEl) return;
+
+  const maxP = Math.max(...BUILDS.map((b) => b.progress), 70);
+  if (fillEl) {
+    fillEl.style.width = `${Math.min(100, Math.max(18, (maxP / 75) * 100))}%`;
+  }
+
+  markersEl.innerHTML = BUILDS.map((b) => {
+    const leftPct = Math.min(94, Math.max(6, (b.progress / 75) * 100));
+    const isSel = b.id === state.selectedId;
+    return `
+      <div class="marker-node ${isSel ? "active" : ""}" style="left:${leftPct}%;" data-id="${b.id}" title="${b.name} • ${b.progress.toFixed(1)}%">
+        <div class="marker-chip">${b.avatar}</div>
+        <div class="marker-stem"></div>
+      </div>
+    `;
+  }).join("");
+
+  const activeBuild = BUILDS.find((b) => b.id === state.selectedId) || BUILDS[0];
+  const popTitle = document.getElementById("popTitle");
+  const popMeta = document.getElementById("popMeta");
+  if (popTitle) popTitle.textContent = `${activeBuild.name} · ${activeBuild.progress.toFixed(1)}%`;
+  if (popMeta) popMeta.textContent = `${activeBuild.stage} • ${activeBuild.rtLabel} • ${activeBuild.testers} testadores`;
+
+  markersEl.querySelectorAll(".marker-node").forEach((node) => {
+    const pick = () => {
+      state.selectedId = node.dataset.id;
+      renderRaceway();
+      renderInspector();
+      renderBuilds();
+    };
+    node.addEventListener("mouseenter", pick);
+    node.addEventListener("click", pick);
+  });
 }
 
 function renderInspector() {
@@ -325,6 +513,7 @@ function renderBuilds() {
   list.querySelectorAll(".build-card").forEach((card) => {
     card.addEventListener("click", () => {
       state.selectedId = card.dataset.id;
+      renderRaceway();
       renderInspector();
       renderBuilds();
     });
@@ -360,7 +549,7 @@ async function syncGitHub() {
 
   if (errors > 0 && banner) {
     banner.style.display = "block";
-    banner.textContent = "Alguns repositórios públicos não responderam ou atingiram limite temporário da API; os dados de referência continuam ativos.";
+    banner.textContent = "Alguns repositórios de exemplo não existem no GitHub público ou atingiram limite da API; os dados de referência continuam ativos.";
   }
 
   renderBuilds();
@@ -405,7 +594,7 @@ async function copyShareUrl() {
 }
 
 async function copyTweetSummary() {
-  const top = BUILDS[0];
+  const top = [...BUILDS].sort((a, b) => b.progress - a.progress)[0];
   const fit = evaluateFit(top);
   const base = `${window.location.origin}${window.location.pathname}`;
   const text =
@@ -429,6 +618,11 @@ function bindEvents() {
       e.preventDefault();
       setActiveTab(el.dataset.tab, true);
     });
+  });
+
+  document.getElementById("popInspectBtn")?.addEventListener("click", () => {
+    setActiveTab("pc-check", true);
+    renderInspector();
   });
 
   document.querySelectorAll("#rtFilter button").forEach((btn) => {
@@ -517,6 +711,8 @@ updateLiveTimer();
 setInterval(updateLiveTimer, 1000);
 bindEvents();
 syncTabFromHash();
+renderKpis();
+renderRaceway();
 renderInspector();
 renderCompare();
 renderLogs();
