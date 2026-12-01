@@ -1080,3 +1080,4 @@ function shareToX() {
     window.location.href = intentUrl;
   }
 }
+window.shareToX = shareToX;
