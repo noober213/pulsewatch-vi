@@ -446,11 +446,10 @@ function renderRaceway() {
     };
   });
 
-  // Alinha o fim da barra segmentada ao último marcador/bolinha na barra
-  const lastBarPct = rawPositions.length
-    ? rawPositions[rawPositions.length - 1].barPct
+  const maxBarPct = rawPositions.length
+    ? Math.max(...rawPositions.map((p) => p.barPct))
     : overallClamped;
-  const targetBarWidth = Math.min(100, Math.max(0, lastBarPct));
+  const targetBarWidth = Math.min(100, Math.max(0, maxBarPct));
 
   if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
   if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
