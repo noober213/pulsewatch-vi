@@ -247,10 +247,9 @@ function computeOverallMetrics() {
     ? others.reduce((acc, item) => acc + Number(item.progress), 0) / others.length
     : 0;
 
-  // Base no líder + parcela das demais builds até o teto de 100%
+ // Progresso geral espelha exatamente a maior percentagem entre os projetos
   const leaderVal = Number(leader.progress);
-  const contributionFromOthers = (othersAvg / 100) * 3.5;
-  const nbsTotal = Number(Math.min(100, leaderVal + contributionFromOthers).toFixed(1));
+  const nbsTotal = Number(Math.min(100, Math.max(0, leaderVal)).toFixed(1));
   const testersSum = BUILDS.reduce((acc, item) => acc + (item.testers || 0), 0);
 
   return {
