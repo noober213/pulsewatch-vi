@@ -446,11 +446,6 @@ function renderRaceway() {
     };
   });
 
-  const lastItem = rawPositions[rawPositions.length - 1];
-  const targetBarWidth = lastItem ? Math.min(100, Math.max(0, lastItem.barPct)) : overallClamped;
-  if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
-  if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
-
   const minChipGap = 11.5;
   const chipPctList = [];
   for (let i = 0; i < rawPositions.length; i++) {
@@ -471,6 +466,22 @@ function renderRaceway() {
         chipPctList[i] = chipPctList[i - 1] + minChipGap * 0.78;
       }
     }
+  const wrapElForWidth = document.querySelector(".raceway-wrap");
+  const trackElForWidth = document.getElementById("racewayBar");
+  const lastChipPct = chipPctList.length ? chipPctList[chipPctList.length - 1] : overallClamped;
+
+let targetBarWidth = lastChipPct;
+if (wrapElForWidth && trackElForWidth) {
+  const wrapW = wrapElForWidth.getBoundingClientRect().width;
+  const trackW = trackElForWidth.getBoundingClientRect().width;
+  if (wrapW > 0 && trackW > 0) {
+    targetBarWidth = ((lastChipPct / 100) * wrapW / trackW) * 100;
+  }
+}
+targetBarWidth = Math.min(100, Math.max(0, targetBarWidth));
+
+if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
+if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
   }
 
   let svgPaths = "";
