@@ -1,4 +1,4 @@
-// Altere "progress", "stage" e "stepsDone" aqui sempre que uma build avançar de verdade.
+// Altera "progress", "stage" e "stepsDone" aqui sempre que uma build avançar de verdade.
 const BUILDS = [
   {
     id: "victory-amd",
@@ -21,7 +21,7 @@ const BUILDS = [
     memPct: 76,
     notes: "145 testadores • 39 com provas • etapa mais avançada confirmada: Jogável (85% dos relatos) • 1.24 travamentos/h",
     verdict: "Exige bastante memória de vídeo e RAM; desempenho relativo mais alto em AMD nos relatos atuais.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    fallbackCommit: "A aguardar sincronização com a API pública do GitHub"
   },
   {
     id: "foxhound",
@@ -42,13 +42,13 @@ const BUILDS = [
     vramReqGb: 11.4,
     ramReqGb: 21,
     memPct: 65,
-    notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quedas bruscas",
-    verdict: "Menor exigência de RAM/VRAM que a build principal, ainda em faixa baixa de quadros para sessões longas.",
-    fallbackCommit: "Aguardando sincronização com API pública do GitHub"
+    notes: "Testes contínuos de estabilidade e iluminação • foco em reduzir pressão de memória e quebras bruscas",
+    verdict: "Menor exigência de RAM/VRAM que a build principal, ainda em faixa baixa de fotogramas para sessões longas.",
+    fallbackCommit: "A aguardar sincronização com a API pública do GitHub"
   }
 ];
 
-const STAGES = ["Exe rodando", "Primeiro frame", "Menu principal", "No mundo", "Jogável"];
+const STAGES = ["Exe a correr", "Primeiro frame", "Menu principal", "No mundo", "Jogável"];
 const MILESTONE_START_MS = new Date("2026-11-23T11:36:00-03:00").getTime();
 
 const state = {
@@ -207,7 +207,7 @@ function renderBuilds() {
 
         <div class="metrics">
           <div>
-            <div class="m-top"><span class="m-name">Taxa de quadros</span><span class="m-val">${b.fpsText}</span></div>
+            <div class="m-top"><span class="m-name">Taxa de fotogramas</span><span class="m-val">${b.fpsText}</span></div>
             <div class="track"><div class="fill" style="width:${b.fpsPct}%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);"></div></div>
           </div>
           <div>
@@ -240,7 +240,7 @@ function renderBuilds() {
 async function syncGitHub() {
   const info = document.getElementById("syncInfo");
   const banner = document.getElementById("statusBanner");
-  if (info) info.textContent = "NBS Radar • Consultando GitHub...";
+  if (info) info.textContent = "NBS Radar • A consultar o GitHub...";
   if (banner) { banner.style.display = "none"; banner.textContent = ""; }
 
   let errors = 0;
@@ -261,7 +261,7 @@ async function syncGitHub() {
     }
   }
 
-  const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const hora = new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
   if (info) info.textContent = `NBS Telemetry • Atualizado às ${hora}`;
 
   if (errors > 0 && banner) {
@@ -303,7 +303,7 @@ async function copyShareUrl() {
   const targetUrl = `${base}#${state.route}`;
   try {
     await navigator.clipboard.writeText(targetUrl);
-    showToast(`Link copiado: ${targetUrl}`);
+    showToast(`Ligação copiada: ${targetUrl}`);
   } catch {
     showToast(targetUrl);
   }
