@@ -1051,4 +1051,30 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initApp);
 } else {
   initApp();
+
+  function buildShareText() {
+  const sorted = [...BUILDS].sort((a, b) => b.progress - a.progress);
+  const leader = sorted[0];
+  const siteUrl = window.location.origin;
+
+  const gpuBrand = typeof state !== "undefined" && state.gpuBrand ? state.gpuBrand : "AMD";
+  const vramGb = typeof state !== "undefined" && state.vramGb ? state.vramGb : 8;
+  const ramGb = typeof state !== "undefined" && state.ramGb ? state.ramGb : 24;
+
+  const bestForPc = sorted.find(
+    (b) => vramGb >= b.vramReqGb && ramGb >= b.ramReqGb
+  ) || leader;
+
+  return (
+    `Radar GTA VI (NBS): líder em ${leader.progress.toFixed(1)}% (${leader.name}). ` +
+    `No setup ${gpuBrand} · ${vramGb}GB VRAM / ${ramGb}GB RAM, destaque para ${bestForPc.name} (${bestForPc.progress.toFixed(1)}%). ` +
+    `Acompanhe: ${siteUrl}`
+  );
+}
+
+function shareToX() {
+  const text = buildShareText();
+  const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+  window.open(intentUrl, "_blank", "noopener,noreferrer");
+}
 }
