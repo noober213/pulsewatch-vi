@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NBS Telemetry VI • Radar Interativo de Builds PC</title>
+  <title>NBS Telemetry VI • Radar Vivo de Builds PC</title>
   <style>
     :root {
-      --bg: #08090f;
-      --surface: #101320;
-      --surface-2: #161b2e;
-      --surface-3: #1f2742;
-      --line: rgba(148, 163, 184, 0.15);
-      --line-nbs: rgba(139, 92, 246, 0.5);
+      --bg: #07080e;
+      --surface: #0f1320;
+      --surface-2: #151b2e;
+      --surface-3: #1d2640;
+      --line: rgba(148, 163, 184, 0.16);
+      --line-nbs: rgba(139, 92, 246, 0.55);
       --text: #f8fafc;
       --muted: #94a3b8;
       --nbs: #8b5cf6;
-      --nbs-soft: rgba(139, 92, 246, 0.16);
+      --nbs-soft: rgba(139, 92, 246, 0.18);
       --gold: #f59e0b;
+      --rose: #fb7185;
       --cyan: #22d3ee;
       --green: #10b981;
-      --rose: #f43f5e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,45 +28,78 @@
     body {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background:
-        radial-gradient(950px 440px at 82% -8%, rgba(139, 92, 246, 0.18), transparent 60%),
-        radial-gradient(720px 380px at 12% 4%, rgba(245, 158, 11, 0.10), transparent 55%),
+        radial-gradient(1000px 460px at 78% -6%, rgba(139, 92, 246, 0.22), transparent 60%),
+        radial-gradient(760px 400px at 15% 8%, rgba(245, 158, 11, 0.12), transparent 58%),
+        linear-gradient(180deg, rgba(7, 8, 14, 0.88), rgba(7, 8, 14, 0.98)),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    @keyframes pulseBeam {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(260%); }
+    }
+
+    @keyframes liveDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 25;
+      z-index: 30;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 24px;
-      background: rgba(8, 9, 15, 0.9);
-      backdrop-filter: blur(12px);
+      padding: 13px 24px;
+      background: rgba(7, 8, 14, 0.88);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
 
-    .nbs-badge {
+    .nbs-mark {
       padding: 8px 12px;
       border-radius: 10px;
       background: linear-gradient(135deg, var(--nbs), #6366f1);
-      color: #ffffff;
+      color: #fff;
       font-weight: 900;
       font-size: 14px;
-      letter-spacing: 0.08em;
-      box-shadow: 0 0 24px rgba(139, 92, 246, 0.35);
+      letter-spacing: 0.09em;
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.4);
     }
 
-    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-title { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
     .brand-title span { color: var(--gold); }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: liveDot 1.5s infinite ease-in-out;
+    }
 
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
@@ -77,71 +110,182 @@
       color: var(--text);
       background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 12px;
       text-decoration: none;
     }
 
-    .nav-link, button { cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 6px; }
-    .nav-link:hover, button:hover { border-color: var(--line-nbs); background: var(--surface-3); }
+    .nav-link, button { cursor: pointer; transition: 0.16s ease; display: inline-flex; align-items: center; gap: 6px; }
+    .nav-link:hover, button:hover { border-color: var(--line-nbs); background: var(--surface-3); transform: translateY(-1px); }
     .nav-link.active, button.active {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(245, 158, 11, 0.16));
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(245, 158, 11, 0.16));
       border-color: var(--nbs);
-      color: #f3e8ff;
+      color: #f5f3ff;
     }
 
     .obs-mode .hide-in-obs { display: none !important; }
 
-    .wrap { max-width: 1380px; margin: 0 auto; padding: 22px 24px 64px; }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 24px 24px 72px; }
 
-    .status-banner {
-      display: none;
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
+    .hero-stage {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 24px;
     }
 
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 50;
-      background: var(--surface-3);
-      border: 1px solid var(--nbs);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
+    @media (max-width: 1020px) { .hero-stage { grid-template-columns: 1fr; } }
+
+    .social-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill-btn {
+      background: rgba(21, 27, 46, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 14px;
       font-size: 12px;
       font-weight: 700;
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-      transition: 0.2s ease;
+      color: #e2e8f0;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.16s ease;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .pill-btn:hover { border-color: var(--nbs); background: var(--nbs-soft); }
+    .pill-btn.nbs-cta { border-color: var(--line-nbs); background: linear-gradient(90deg, rgba(139, 92, 246, 0.25), rgba(99, 102, 241, 0.2)); }
 
-    .hero-grid {
+    .hero-h1 {
+      font-size: clamp(38px, 6.2vw, 68px);
+      font-weight: 950;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .hero-verdict {
+      font-size: clamp(32px, 4.8vw, 52px);
+      font-weight: 950;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      margin-top: 6px;
+      background: linear-gradient(90deg, var(--gold), var(--rose), var(--nbs));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin-top: 14px;
+      max-width: 640px;
+      font-size: 15px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .hero-desc strong { color: #fff; font-weight: 800; }
+
+    .side-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .timer-card {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 19, 32, 0.95));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .timer-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .clock-grid {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .clock-num {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .clock-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .timer-foot { margin-top: 12px; font-size: 12px; color: #cbd5e1; }
+    .timer-sub { margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+    .pinned-card {
+      background: linear-gradient(180deg, rgba(29, 38, 64, 0.72), rgba(15, 19, 32, 0.96));
+      border: 1px solid var(--line-nbs);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    .pinned-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .pin-badge { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; }
+    .pin-time { font-size: 11px; color: var(--muted); }
+
+    .pin-author-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .pin-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--nbs), var(--gold));
+      color: #090b12;
+      font-weight: 900;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .pin-name { font-size: 13px; font-weight: 800; }
+    .pin-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--nbs-soft);
+      color: #ddd6fe;
+      border: 1px solid var(--line-nbs);
+      margin-left: 6px;
+    }
+    .pin-text { font-size: 13px; color: #e2e8f0; }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
       scroll-margin-top: 86px;
     }
 
-    @media (max-width: 980px) { .hero-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .panel-grid { grid-template-columns: 1fr; } }
 
     .panel {
-      background: linear-gradient(180deg, rgba(22, 27, 46, 0.85), rgba(16, 19, 32, 0.96));
+      background: linear-gradient(180deg, rgba(21, 27, 46, 0.88), rgba(15, 19, 32, 0.98));
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 18px;
+      padding: 18px 20px;
     }
 
-    .panel-kicker {
+    .kicker {
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
@@ -150,7 +294,7 @@
       margin-bottom: 6px;
     }
 
-    .panel-h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .panel-h2 { font-size: 18px; font-weight: 850; margin-bottom: 6px; }
     .panel-copy { font-size: 13px; color: var(--muted); }
 
     .pc-grid {
@@ -165,13 +309,13 @@
     .pc-grid label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .pc-grid select { width: 100%; }
 
-    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
     .inspector-box {
       margin-top: 12px;
-      padding: 12px;
+      padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(8, 9, 15, 0.65);
+      background: rgba(7, 8, 14, 0.65);
       border: 1px solid var(--line);
       font-size: 13px;
     }
@@ -196,23 +340,23 @@
       gap: 3px;
     }
 
-    .seg button { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px; transform: none; }
     .seg button.active { background: var(--surface-3); color: var(--text); }
 
     .build-card {
-      background: linear-gradient(180deg, rgba(22, 27, 46, 0.92), rgba(16, 19, 32, 0.98));
+      background: linear-gradient(180deg, rgba(21, 27, 46, 0.94), rgba(15, 19, 32, 0.99));
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 22px;
       margin-bottom: 14px;
       cursor: pointer;
       transition: 0.18s ease;
     }
 
-    .build-card:hover { border-color: rgba(139, 92, 246, 0.4); }
+    .build-card:hover { border-color: rgba(139, 92, 246, 0.45); }
     .build-card.selected {
       border-color: var(--nbs);
-      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 14px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 16px 36px rgba(0, 0, 0, 0.4);
     }
 
     .build-head {
@@ -224,12 +368,11 @@
     }
 
     .build-id { display: flex; align-items: center; gap: 14px; }
-
-    .rank { font-size: 24px; font-weight: 900; color: var(--gold); min-width: 26px; }
+    .rank { font-size: 26px; font-weight: 950; color: var(--gold); min-width: 32px; }
 
     .avatar {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
       background: var(--nbs-soft);
       border: 1px solid var(--line-nbs);
@@ -237,15 +380,15 @@
       place-items: center;
       font-weight: 900;
       color: #ddd6fe;
-      font-size: 14px;
+      font-size: 13px;
     }
 
-    .build-title { font-size: 20px; font-weight: 800; }
+    .build-title { font-size: 21px; font-weight: 900; letter-spacing: -0.01em; }
     .build-repo { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     .score-box { text-align: right; }
-    .score-num { font-size: 32px; font-weight: 900; line-height: 1; color: #f8fafc; }
-    .score-stage { font-size: 12px; color: var(--cyan); font-weight: 700; margin-top: 4px; }
+    .score-num { font-size: 34px; font-weight: 950; line-height: 1; font-variant-numeric: tabular-nums; }
+    .score-stage { font-size: 12px; color: var(--cyan); font-weight: 800; margin-top: 4px; }
 
     .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .badge {
@@ -273,8 +416,31 @@
       margin-top: 14px;
     }
 
-    .step-bar { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); overflow: hidden; }
-    .step-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--nbs), var(--cyan)); }
+    .step-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      overflow: hidden;
+    }
+
+    .step-bar > i {
+      position: relative;
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--nbs), var(--cyan));
+      overflow: hidden;
+    }
+
+    .step-bar > i::after,
+    .fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: pulseBeam 2.4s infinite ease-in-out;
+    }
 
     .step-labels { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 
@@ -290,11 +456,11 @@
     @media (max-width: 860px) { .metrics { grid-template-columns: 1fr; } }
 
     .m-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
-    .m-name { font-weight: 700; color: #e2e8f0; }
+    .m-name { font-weight: 800; color: #e2e8f0; }
     .m-val { color: var(--muted); }
 
-    .track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); overflow: hidden; }
-    .fill { height: 100%; border-radius: 999px; }
+    .track { position: relative; height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); overflow: hidden; }
+    .fill { position: relative; height: 100%; border-radius: 999px; overflow: hidden; }
 
     .commit-box {
       margin-top: 14px;
@@ -310,21 +476,54 @@
     }
 
     .commit-msg { color: #e2e8f0; }
+
+    .status-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      background: var(--surface-3);
+      border: 1px solid var(--nbs);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="nbs-badge">NBS</div>
+      <div class="nbs-mark">NBS</div>
       <div>
         <div class="brand-title">NBS <span>Telemetry</span> VI</div>
-        <div class="brand-sub" id="syncInfo">Marca NBS • Acompanhamento técnico para a comunidade</div>
+        <div class="brand-sub">
+          <span class="live-pill"><i class="live-dot"></i> AO VIVO</span>
+          <span id="syncInfo">Radar NBS • Aguardando sincronia</span>
+        </div>
       </div>
     </div>
 
     <div class="controls">
       <a class="nav-link active" data-route="race" href="#race">Corrida (#race)</a>
-      <a class="nav-link hide-in-obs" data-route="pc-check" href="#pc-check">Simulador PC (#pc-check)</a>
+      <a class="nav-link hide-in-obs" data-route="pc-check" href="#pc-check">Meu PC (#pc-check)</a>
       <button id="copyLinkBtn" class="hide-in-obs">Copiar Link do X</button>
       <button id="syncBtn" class="hide-in-obs">Atualizar GitHub</button>
       <button id="obsBtn">Modo OBS</button>
@@ -334,24 +533,73 @@
   <main class="wrap">
     <div class="status-banner" id="statusBanner"></div>
 
-    <section class="hero-grid hide-in-obs" id="pc-check">
+    <section class="hero-stage hide-in-obs">
+      <div>
+        <div class="social-pills">
+          <a class="pill-btn nbs-cta" href="#pc-check">⚡ Simular meu Setup</a>
+          <a class="pill-btn" href="#race">🏁 Ver Corrida de Builds</a>
+          <button type="button" class="pill-btn" id="heroShareBtn">🔗 Copiar URL para Postar</button>
+        </div>
+
+        <h1 class="hero-h1">GTA VI já roda no PC?</h1>
+        <div class="hero-verdict">Mais ou menos.</div>
+
+        <p class="hero-desc">
+          Acompanhamento técnico pela <strong>NBS</strong> das builds e testes de compatibilidade para PC — avaliados por estágio real,
+          <strong>pressão de VRAM/RAM</strong> e atividade recente nos repositórios, com leitura limpa para comunidade e <strong>OBS</strong>.
+        </p>
+      </div>
+
+      <div class="side-stack">
+        <div class="timer-card">
+          <div class="timer-tag"><i class="live-dot"></i> JANELA DE TESTES ATIVA</div>
+          <div class="clock-grid" id="liveTimer">
+            <div><div class="clock-num" id="tDays">00</div><div class="clock-lbl">DIAS</div></div>
+            <div><div class="clock-num" id="tHours">00</div><div class="clock-lbl">HORAS</div></div>
+            <div><div class="clock-num" id="tMins">00</div><div class="clock-lbl">MIN</div></div>
+            <div><div class="clock-num" id="tSecs">00</div><div class="clock-lbl">SEG</div></div>
+          </div>
+          <div class="timer-foot">Tempo decorrido desde o marco inicial de testes das builds.</div>
+          <div class="timer-sub">Dica NBS: atualize o progresso de cada build no <strong>app.js</strong> sempre que saírem provas novas.</div>
+        </div>
+
+        <div class="pinned-card">
+          <div class="pinned-top">
+            <span class="pin-badge">★ DESTAQUE NBS</span>
+            <span class="pin-time">Leitura da comunidade</span>
+          </div>
+          <div class="pin-author-row">
+            <div class="pin-avatar">NBS</div>
+            <div>
+              <span class="pin-name">NBS Lab</span>
+              <span class="pin-tag">CURADORIA</span>
+            </div>
+          </div>
+          <p class="pin-text">
+            A porcentagem de cada build sobe quando você atualiza o valor no <strong>app.js</strong> — o radar do GitHub puxa o último <em>commit</em> ao vivo, enquanto as barras exibem o sinal contínuo de telemetria.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-grid hide-in-obs" id="pc-check">
       <div class="panel">
-        <div class="panel-kicker">NBS Lab • Simulador Interativo de Hardware</div>
-        <div class="panel-h2">Teste de Folga de Memória por Setup</div>
+        <div class="kicker">NBS Lab • Simulador de Hardware</div>
+        <div class="panel-h2">Como o seu Setup se sai?</div>
         <p class="panel-copy">
-          Escolha o perfil do PC para ver em tempo real a margem de VRAM/RAM e reordenar as builds por viabilidade.
+          Ajuste GPU, VRAM e RAM para calcular folga ou gargalo e ordenar a corrida por viabilidade do PC.
         </p>
 
         <div class="pc-grid">
           <div>
-            <label for="gpuVendor">GPU</label>
+            <label for="gpuVendor">Arquitetura da GPU</label>
             <select id="gpuVendor">
               <option value="amd" selected>AMD Radeon</option>
               <option value="nvidia">NVIDIA GeForce</option>
             </select>
           </div>
           <div>
-            <label for="vramSelect">VRAM</label>
+            <label for="vramSelect">VRAM disponível</label>
             <select id="vramSelect">
               <option value="8">8 GB VRAM</option>
               <option value="12" selected>12 GB VRAM</option>
@@ -359,7 +607,7 @@
             </select>
           </div>
           <div>
-            <label for="ramSelect">RAM do Sistema</label>
+            <label for="ramSelect">RAM do sistema</label>
             <select id="ramSelect">
               <option value="16">16 GB RAM</option>
               <option value="24" selected>24 GB RAM</option>
@@ -368,24 +616,24 @@
           </div>
         </div>
 
-        <div class="preset-row">
-          <button type="button" class="preset-btn active" data-preset="mid24">Preset 24 GB / 12 GB</button>
-          <button type="button" class="preset-btn" data-preset="entry16">Preset Entrada 16 GB / 8 GB</button>
-          <button type="button" class="preset-btn" data-preset="high32">Preset Alto 32 GB / 16 GB</button>
+        <div class="btn-row">
+          <button type="button" class="preset-btn active" data-preset="mid24">24 GB RAM / 12 GB VRAM</button>
+          <button type="button" class="preset-btn" data-preset="entry16">16 GB RAM / 8 GB VRAM</button>
+          <button type="button" class="preset-btn" data-preset="high32">32 GB RAM / 16 GB VRAM</button>
         </div>
       </div>
 
       <div class="panel">
-        <div class="panel-kicker">NBS Inspetor de Build</div>
+        <div class="kicker">NBS Inspetor</div>
         <div class="panel-h2" id="selectedTitle">Eikkapine's AMD Victory Build</div>
-        <p class="panel-copy" id="communitySummary">Carregando diagnóstico...</p>
+        <p class="panel-copy" id="communitySummary">Carregando perfil...</p>
 
         <div class="inspector-box" id="inspectorBox">
-          Clique em qualquer cartão da corrida abaixo para inspecionar gargalos e leitura rápida para live ou post no X.
+          Clique em qualquer build abaixo para inspecionar gargalos e margem de memória.
         </div>
 
-        <div class="preset-row">
-          <button type="button" id="rotateBtn">Rotação de Modo: OFF</button>
+        <div class="btn-row">
+          <button type="button" id="rotateBtn">Rotação Automática: OFF</button>
         </div>
       </div>
     </section>
