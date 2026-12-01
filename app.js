@@ -466,16 +466,17 @@ function renderRaceway() {
         chipPctList[i] = chipPctList[i - 1] + minChipGap * 0.78;
       }
     }
+  }
+
   const wrapElForWidth = document.querySelector(".raceway-wrap");
   const trackElForWidth = document.getElementById("racewayBar");
   const lastBarPosPct = rawPositions.length
     ? rawPositions[rawPositions.length - 1].barPct
-    : overallClamped
+    : overallClamped;
 
-    
-let targetBarWidth = lastBarPosPct;
-    if (wrapElForWidth && trackElForWidth) {
- const wrapW = wrapElForWidth.getBoundingClientRect().width;
+  let targetBarWidth = lastBarPosPct;
+  if (wrapElForWidth && trackElForWidth) {
+    const wrapW = wrapElForWidth.getBoundingClientRect().width;
     const trackW = trackElForWidth.getBoundingClientRect().width;
     if (wrapW > 0 && trackW > 0) {
       targetBarWidth = ((lastBarPosPct / 100) * wrapW / trackW) * 100;
@@ -485,7 +486,16 @@ let targetBarWidth = lastBarPosPct;
 
   if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
   if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
+
+  const lastMarkerCircle = connectorsEl ? connectorsEl.querySelector("circle:last-of-type") : null;
+  if (fillEl && trackElForWidth && lastMarkerCircle) {
+    const trackRect = trackElForWidth.getBoundingClientRect();
+    const circleRect = lastMarkerCircle.getBoundingClientRect();
+    const circleCenterX = circleRect.left + circleRect.width / 2;
+    const widthPx = Math.max(0, Math.min(trackRect.width, circleCenterX - trackRect.left));
+    fillEl.style.width = `${widthPx}px`;
   }
+}
 
   let svgPaths = "";
   const markerHtml = rawPositions.map((item, idx) => {
