@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NBS Telemetry VI • Radar Interativo de Builds PC</title>
+  <title>Radar GTA VI • NBS</title>
   <style>
     :root {
       --bg: #07080e;
@@ -63,22 +63,33 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
 
-    .nbs-mark {
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--nbs), #6366f1);
-      color: #fff;
-      font-weight: 900;
-      font-size: 14px;
-      letter-spacing: 0.09em;
-      box-shadow: 0 0 24px rgba(139, 92, 246, 0.4);
+    .brand-title {
+      font-size: 20px;
+      font-weight: 950;
+      letter-spacing: -0.03em;
+      color: #ffffff;
     }
 
-    .brand-title { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
-    .brand-title span { color: var(--gold); }
-    .brand-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .brand-nbs {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
 
     .live-pill {
       display: inline-flex;
@@ -89,8 +100,9 @@
       color: #a7f3d0;
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
+      margin-right: 6px;
     }
 
     .live-dot {
@@ -175,6 +187,7 @@
       color: #cbd5e1;
     }
     .hero-desc strong { color: #fff; }
+    .hero-desc .nbs-inline { font-size: 12px; color: var(--gold); font-weight: 800; }
 
     .side-stack { display: flex; flex-direction: column; gap: 12px; }
 
@@ -232,7 +245,6 @@
     .pin-badge { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; }
     .pin-text { font-size: 13px; color: #e2e8f0; margin-top: 6px; }
 
-    /* Cards de resumo estilo referência */
     .summary-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -253,7 +265,6 @@
     .kpi-val { font-size: 24px; font-weight: 950; color: #ffffff; line-height: 1.1; }
     .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
 
-    /* Pista de corrida interativa */
     .track-board {
       position: relative;
       background: linear-gradient(180deg, rgba(21, 27, 46, 0.92), rgba(15, 19, 32, 0.98));
@@ -277,12 +288,12 @@
 
     .raceway-wrap {
       position: relative;
-      padding: 46px 10px 36px;
+      padding: 58px 12px 24px;
     }
 
     .marker-node {
       position: absolute;
-      top: 6px;
+      top: 12px;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
@@ -290,14 +301,18 @@
       gap: 4px;
       cursor: pointer;
       z-index: 5;
-      transition: transform 0.15s ease;
+      transition: transform 0.16s ease;
     }
 
-    .marker-node:hover, .marker-node.active { transform: translateX(-50%) translateY(-3px); z-index: 10; }
+    .marker-node:hover,
+    .marker-node.active {
+      transform: translateX(-50%) translateY(-4px);
+      z-index: 20;
+    }
 
     .marker-chip {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
       background: var(--surface-3);
       border: 2px solid rgba(148, 163, 184, 0.45);
@@ -306,19 +321,61 @@
       font-size: 11px;
       font-weight: 900;
       color: #fff;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: 0.16s ease;
     }
 
+    .marker-node:hover .marker-chip,
     .marker-node.active .marker-chip {
-      border-color: var(--cyan);
-      background: linear-gradient(135deg, var(--nbs), var(--cyan));
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
+      border-color: var(--gold);
+      background: linear-gradient(135deg, var(--nbs), #6366f1);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28), 0 10px 24px rgba(0, 0, 0, 0.6);
     }
 
     .marker-stem {
       width: 2px;
       height: 12px;
-      background: rgba(148, 163, 184, 0.4);
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Tooltip lapidado ao passar o mouse */
+    .marker-tooltip {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      min-width: 210px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(10, 13, 24, 0.96);
+      border: 1px solid var(--line-nbs);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      text-align: left;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 30;
+    }
+
+    .marker-node:hover .marker-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .tip-head {
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .tip-head span { color: var(--gold); }
+
+    .tip-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 3px;
+      white-space: nowrap;
     }
 
     .raceway-bar {
@@ -374,7 +431,6 @@
       font-size: 13px;
     }
 
-    /* Abas clicáveis */
     .tabs-bar {
       display: flex;
       flex-wrap: wrap;
@@ -547,7 +603,6 @@
 
     .notes { margin-top: 12px; font-size: 13px; color: #cbd5e1; }
 
-    /* Barras de etapas bem gordinhas */
     .steps {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -589,7 +644,6 @@
     .m-name { font-weight: 800; color: #e2e8f0; }
     .m-val { color: var(--muted); }
 
-    /* Barras de métricas bem gordinhas */
     .track {
       position: relative;
       height: 15px;
@@ -669,19 +723,21 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="nbs-mark">NBS</div>
       <div>
-        <div class="brand-title">NBS <span>Telemetry</span> VI</div>
-        <div class="brand-sub">
-          <span class="live-pill"><i class="live-dot"></i> AO VIVO</span>
-          <span id="syncInfo">Radar NBS • Aguardando sincronia</span>
+        <div style="display:flex;align-items:baseline;gap:8px;">
+          <span class="brand-title">Radar GTA VI</span>
+          <span class="brand-nbs">NBS</span>
         </div>
+        <span class="brand-sub">
+          <span class="live-pill"><i class="live-dot"></i> AO VIVO</span>
+          <span id="syncInfo">Atualização automática a cada 5 min</span>
+        </span>
       </div>
     </div>
 
     <div class="controls">
       <button type="button" id="copyLinkBtn" class="hide-in-obs">Copiar Link do X</button>
-      <button type="button" id="syncBtn" class="hide-in-obs">Atualizar GitHub</button>
+      <button type="button" id="syncBtn" class="hide-in-obs">Atualizar Agora</button>
       <button type="button" id="obsBtn">Modo OBS</button>
     </div>
   </header>
@@ -701,8 +757,8 @@
         <div class="hero-verdict">Mais ou menos.</div>
 
         <p class="hero-desc">
-          Radar da <strong>NBS</strong> com 7 builds monitoradas, <strong>pista interativa</strong> por porcentagem,
-          simulador de hardware e <strong>barras de telemetria vivas</strong> para X e <strong>OBS</strong>.
+          Acompanhamento de builds de PC no <span class="nbs-inline">NBS</span> — com <strong>pista interativa</strong>,
+          simulador de hardware, comparador lado a lado e <strong>barras de telemetria vivas</strong> para X e <strong>OBS</strong>.
         </p>
       </div>
 
@@ -719,9 +775,9 @@
         </div>
 
         <div class="pinned-card">
-          <span class="pin-badge">★ DESTAQUE NBS</span>
+          <span class="pin-badge">★ DESTAQUE • NBS</span>
           <p class="pin-text">
-            Passe o mouse ou clique nos marcadores da pista abaixo para inspecionar cada build, ou troque de aba para simular seu PC e comparar lado a lado.
+            A sincronização do GitHub roda sozinha a cada 5 minutos[cite: 11]; quando quiser subir ou mudar a % de alguma build, é só pedir para atualizar.
           </p>
         </div>
       </div>
@@ -746,11 +802,10 @@
       </div>
     </section>
 
-    <!-- PISTA INTERATIVA COM MARCADORES E POPOVER -->
     <section class="track-board hide-in-obs">
       <div class="track-header">
-        <div class="track-title">NBS Pista de Progresso • Posição por %</div>
-        <div class="track-hint">Passe o mouse ou clique em um marcador para ver detalhes</div>
+        <div class="track-title">Pista de Progresso • Posição por %</div>
+        <div class="track-hint">Passe o mouse ou clique em um marcador</div>
       </div>
 
       <div class="raceway-wrap">
@@ -776,19 +831,17 @@
       </div>
     </section>
 
-    <!-- ABAS CLICÁVEIS -->
-    <div class="tabs-bar hide-in-obs" role="tablist" aria-label="Abas NBS Telemetry">
+    <div class="tabs-bar hide-in-obs" role="tablist" aria-label="Abas do Radar GTA VI">
       <div class="tab-group">
         <button type="button" class="tab-btn active" data-tab="race">🏁 Corrida (#race)</button>
         <button type="button" class="tab-btn" data-tab="pc-check">🖥️ Simulador PC (#pc-check)</button>
         <button type="button" class="tab-btn" data-tab="compare">⚖️ Comparador (#compare)</button>
-        <button type="button" class="tab-btn" data-tab="logs">📋 Logs NBS (#logs)</button>
+        <button type="button" class="tab-btn" data-tab="logs">📋 Logs (#logs)</button>
       </div>
 
       <button type="button" id="copyTweetBtn">𝕏 Copiar Resumo para Post</button>
     </div>
 
-    <!-- ABA 1: CORRIDA -->
     <section class="tab-panel active" id="tab-race">
       <div class="toolbar">
         <div class="seg" id="rtFilter">
@@ -806,11 +859,10 @@
       <div id="buildsList"></div>
     </section>
 
-    <!-- ABA 2: SIMULADOR PC -->
     <section class="tab-panel" id="tab-pc-check">
       <div class="panel-grid">
         <div class="panel">
-          <div class="kicker">NBS Lab • Simulador de Hardware</div>
+          <div class="kicker">Simulador de Hardware • NBS</div>
           <div class="panel-h2">Teste de Folga e Estimativa por Setup</div>
           <p class="panel-copy">
             Ajuste a GPU, VRAM e RAM para calcular margem de memória, gargalo provável e estimativa de FPS da build selecionada.
@@ -850,7 +902,7 @@
         </div>
 
         <div class="panel">
-          <div class="kicker">NBS Inspetor & Simulação</div>
+          <div class="kicker">Inspetor • NBS</div>
           <div class="panel-h2" id="selectedTitle">Eikkapine's AMD Victory Build</div>
           <p class="panel-copy" id="communitySummary">Carregando perfil...</p>
 
@@ -866,10 +918,9 @@
       </div>
     </section>
 
-    <!-- ABA 3: COMPARADOR LADO A LADO -->
     <section class="tab-panel" id="tab-compare">
       <div class="panel">
-        <div class="kicker">NBS Comparador</div>
+        <div class="kicker">Comparador • NBS</div>
         <div class="panel-h2">Comparativo Direto Entre Builds</div>
         <p class="panel-copy">
           Compare estágio, modo RT, exigência de VRAM/RAM e margem calculada para o setup atual (<span id="cmpSetupTag">AMD • 12 GB VRAM • 24 GB RAM</span>).
@@ -893,10 +944,9 @@
       </div>
     </section>
 
-    <!-- ABA 4: LOGS NBS -->
     <section class="tab-panel" id="tab-logs">
       <div class="panel">
-        <div class="kicker">NBS Diário Técnico</div>
+        <div class="kicker">Logs • NBS</div>
         <div class="panel-h2">Notas e Leituras Recentes</div>
         <p class="panel-copy">
           Filtre os pontos de atenção para montar posts rápidos no X.
