@@ -446,11 +446,8 @@ function renderRaceway() {
     };
   });
 
-  const maxBarPct = rawPositions.length
-    ? Math.max(...rawPositions.map((p) => p.barPct))
-    : overallClamped;
-  const targetBarWidth = Math.min(100, Math.max(0, maxBarPct));
-
+  const lastItem = rawPositions[rawPositions.length - 1];
+  const targetBarWidth = lastItem ? Math.min(100, Math.max(0, lastItem.barPct)) : overallClamped;
   if (fillEl) fillEl.style.width = `${targetBarWidth}%`;
   if (pctLabel) pctLabel.textContent = `${overallClamped.toFixed(1)}%`;
 
