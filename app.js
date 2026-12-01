@@ -319,10 +319,15 @@ function showCursorPopForBuild(build, e) {
   const pop = document.getElementById("cursorPop");
   if (!pop || !build) return;
 
-  document.getElementById("cpTitle").textContent = build.name;
-  document.getElementById("cpPct").textContent = `${Number(build.progress).toFixed(1)}%`;
-  document.getElementById("cpSub").textContent = `${build.stage} • ${build.rtLabel} • ${build.testers} testadores`;
-  document.getElementById("cpFps").textContent = `${build.amdFps}  |  ${build.nvFps}`;
+  const cpTitle = document.getElementById("cpTitle");
+  const cpPct = document.getElementById("cpPct");
+  const cpSub = document.getElementById("cpSub");
+  const cpFps = document.getElementById("cpFps");
+
+  if (cpTitle) cpTitle.textContent = build.name;
+  if (cpPct) cpPct.textContent = `${Number(build.progress).toFixed(1)}%`;
+  if (cpSub) cpSub.textContent = `${build.stage} • ${build.rtLabel} • ${build.testers} testadores`;
+  if (cpFps) cpFps.textContent = `${build.amdFps}  |  ${build.nvFps}`;
 
   pop.classList.add("visible");
   if (e) moveCursorPop(e);
@@ -445,7 +450,7 @@ function renderRaceway() {
   const activeBuild = BUILDS.find((b) => b.id === state.selectedId) || BUILDS[0];
   const popTitle = document.getElementById("popTitle");
   const popMeta = document.getElementById("popMeta");
-  if (popTitle) popTitle.textContent = `${activeBuild.name} · ${activeBuild.progress.toFixed(1)}%`;
+  if (popTitle) popTitle.textContent = `${activeBuild.name} · ${Number(activeBuild.progress).toFixed(1)}%`;
   if (popMeta) popMeta.textContent = `${activeBuild.stage} • ${activeBuild.rtLabel} • ${activeBuild.testers} testadores`;
 
   markersEl.querySelectorAll(".marker-node").forEach((node) => {
