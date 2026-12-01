@@ -895,14 +895,22 @@ function bindEvents() {
   setInterval(syncGitHub, AUTO_SYNC_MS);
 }
 
-updateLiveTimer();
-setInterval(updateLiveTimer, 1000);
-bindEvents();
-syncTabFromHash();
-renderOverallAndKpis();
-renderRaceway();
-renderInspector();
-renderCompare();
-renderLogs();
-renderBuilds();
-syncGitHub();
+function initApp() {
+  updateLiveTimer();
+  setInterval(updateLiveTimer, 1000);
+  bindEvents();
+  syncTabFromHash();
+  renderOverallAndKpis();
+  renderRaceway();
+  renderInspector();
+  renderCompare();
+  renderLogs();
+  renderBuilds();
+  syncGitHub();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
