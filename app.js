@@ -300,10 +300,13 @@ function showCursorPopForBuild(build, e) {
 
 function hideCursorPop() {
   const pop = document.getElementById("cursorPop");
-  if (pop) pop.classList.remove("visible");
+  if (!pop) return;
+  pop.classList.remove("visible");
+  pop.style.transform = "translate3d(-9999px, -9999px, 0)";
 }
 
 function setActiveTab(tabName, updateHash = true) {
+  hideCursorPop();
   const nextTab = VALID_TABS.includes(tabName) ? tabName : "race";
   state.tab = nextTab;
 
@@ -382,7 +385,6 @@ function renderRaceway() {
   if (fillEl) fillEl.style.width = `${Math.min(100, Math.max(8, leaderPct))}%`;
   if (pctLabel) pctLabel.textContent = `${leaderPct.toFixed(1)}%`;
 
-  // Espaçamento mínimo entre marcadores para não encavalar na barra
   let lastLeft = 0;
   const positioned = sortedByPos.map((b) => {
     const rawLeft = Math.min(93, Math.max(7, (b.progress / 75) * 100));
@@ -409,20 +411,26 @@ function renderRaceway() {
 
   markersEl.querySelectorAll(".marker-node").forEach((node) => {
     const build = BUILDS.find((item) => item.id === node.dataset.id);
-    const pick = (e) => {
+    node.addEventListener("mouseenter", (e) => {
+      if (build) showCursorPopForBuild(build, e);
+    });
+    node.addEventListener("mousemove", (e) => {
+      if (build) showCursorPopForBuild(build, e);
+    });
+    node.addEventListener("click", (e) => {
       state.selectedId = node.dataset.id;
       renderRaceway();
       renderInspector();
       renderBuilds();
       if (build) showCursorPopForBuild(build, e);
-    };
-    node.addEventListener("mouseenter", pick);
-    node.addEventListener("mousemove", (e) => {
-      if (build) showCursorPopForBuild(build, e);
     });
-    node.addEventListener("mouseleave", hideCursorPop);
-    node.addEventListener("click", pick);
   });
+
+  const wrapEl = document.querySelector(".raceway-wrap");
+  if (wrapEl && !wrapEl.dataset.bound) {
+    wrapEl.dataset.bound = "1";
+    wrapEl.addEventListener("mouseleave", hideCursorPop);
+  }
 
   const barEl = document.getElementById("racewayBar");
   if (barEl && !barEl.dataset.bound) {
@@ -436,7 +444,6 @@ function renderRaceway() {
       );
       showCursorPopForBuild(closest, e);
     });
-    barEl.addEventListener("mouseleave", hideCursorPop);
   }
 }
 
@@ -476,9 +483,15 @@ function renderCompare() {
 
   tbody.innerHTML = BUILDS.map((b) => {
     const fit = evaluateFit(b);
+    const ghUrl = `https://github.com/${b.repo}`;
     return `
       <tr>
-        <td><strong>${b.name}</strong><div style="font-size:11px;color:#94a3b8;">${b.repo}</div></td>
+        <td>
+          <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:800;text-decoration:none;">
+            ${b.name} ↗
+          </a>
+          <div style="font-size:11px;color:#94a3b8;">${b.repo}</div>
+        </td>
         <td><strong>${Number(b.progress).toFixed(1)}%</strong> <span style="color:#22d3ee;">(${b.stage})</span></td>
         <td>${b.rtLabel}</td>
         <td>${b.vramReqGb} GB / ${b.ramReqGb} GB</td>
@@ -523,6 +536,7 @@ function renderBuilds() {
 
   list.innerHTML = items.map(({ build: b, fit }, idx) => {
     const isSelected = b.id === state.selectedId;
+    const ghUrl = `https://github.com/${b.repo}`;
     const bars = STAGES.map((_, i) => {
       const w = i < b.stepsDone ? 100 : (i === b.stepsDone ? 45 : 0);
       return `<div class="step-bar"><i style="width:${w}%"></i></div>`;
@@ -536,14 +550,20 @@ function renderBuilds() {
     const commitText = state.latestCommits[b.repo] || b.fallbackCommit;
 
     return `
-      <article class="build-card ${isSelected ? "selected" : ""}" data-id="${b.id}">
+      <article class="build-card ${isSelected ? "selected" : ""}" data-id="${b.id}" data-gh="${ghUrl}">
         <div class="build-head">
           <div class="build-id">
             <div class="rank">#${idx + 1}</div>
             <div class="avatar">${b.avatar}</div>
             <div>
-              <div class="build-title">${b.name}</div>
-              <div class="build-repo">${b.repo}</div>
+              <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" class="build-title" style="color:#ffffff;text-decoration:none;">
+                ${b.name} ↗
+              </a>
+              <div class="build-repo">
+                <a href="${ghUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">
+                  ${b.repo}
+                </a>
+              </div>
             </div>
           </div>
           <div class="score-box">
@@ -557,6 +577,9 @@ function renderBuilds() {
           <span class="badge amd">${b.amdFps}</span>
           <span class="badge nv">${b.nvFps}</span>
           <span class="badge ${fit.cls}">${fit.label}</span>
+          <button type="button" class="select-only-btn" data-select-id="${b.id}" style="padding:4px 10px;font-size:11px;border-radius:999px;">
+            Selecionar no Simulador
+          </button>
         </div>
 
         <p class="notes">${b.notes}</p>
@@ -587,12 +610,27 @@ function renderBuilds() {
     `;
   }).join("");
 
+  list.querySelectorAll(".select-only-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.selectedId = btn.dataset.selectId;
+      renderRaceway();
+      renderInspector();
+      renderBuilds();
+      showToast("Build selecionada no simulador!");
+    });
+  });
+
   list.querySelectorAll(".build-card").forEach((card) => {
-    card.addEventListener("click", () => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("a") || e.target.closest("button")) return;
       state.selectedId = card.dataset.id;
       renderRaceway();
       renderInspector();
       renderBuilds();
+      if (card.dataset.gh) {
+        window.open(card.dataset.gh, "_blank", "noopener,noreferrer");
+      }
     });
   });
 }
@@ -699,6 +737,13 @@ async function copyTweetSummary() {
 
 function bindEvents() {
   window.addEventListener("hashchange", syncTabFromHash);
+  window.addEventListener("scroll", hideCursorPop, { passive: true });
+  document.addEventListener("mousemove", (e) => {
+    const pop = document.getElementById("cursorPop");
+    if (!pop || !pop.classList.contains("visible")) return;
+    const overTrack = e.target.closest && e.target.closest(".raceway-wrap");
+    if (!overTrack) hideCursorPop();
+  });
 
   document.querySelectorAll("[data-tab]").forEach((el) => {
     el.addEventListener("click", (e) => {
