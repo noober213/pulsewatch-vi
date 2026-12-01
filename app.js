@@ -1051,7 +1051,7 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initApp);
 } else {
   initApp();
-
+}
   function buildShareText() {
   const sorted = [...BUILDS].sort((a, b) => b.progress - a.progress);
   const leader = sorted[0];
