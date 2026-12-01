@@ -134,7 +134,7 @@
 
     .obs-mode .hide-in-obs { display: none !important; }
 
-    .wrap { max-width: 1380px; margin: 0 auto; padding: 22px 24px 72px; }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 22px 24px 56px; }
 
     .hero-stage {
       display: grid;
@@ -278,7 +278,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .track-title { font-size: 14px; font-weight: 850; color: #f8fafc; }
@@ -286,12 +286,12 @@
 
     .raceway-wrap {
       position: relative;
-      padding: 58px 12px 14px;
+      padding: 54px 4px 14px;
     }
 
     .marker-node {
       position: absolute;
-      top: 12px;
+      top: 10px;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
@@ -336,45 +336,6 @@
       background: rgba(148, 163, 184, 0.45);
     }
 
-    .marker-tooltip {
-      position: absolute;
-      bottom: calc(100% + 10px);
-      left: 50%;
-      transform: translateX(-50%) translateY(4px);
-      min-width: 215px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(10, 13, 24, 0.96);
-      border: 1px solid var(--line-nbs);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(10px);
-      text-align: left;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-      z-index: 30;
-    }
-
-    .marker-node:hover .marker-tooltip {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .tip-head {
-      font-size: 12px;
-      font-weight: 900;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-    .tip-head span { color: var(--gold); }
-
-    .tip-sub {
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-top: 3px;
-      white-space: nowrap;
-    }
-
     .raceway-bar-row {
       display: flex;
       align-items: center;
@@ -389,6 +350,7 @@
       background: rgba(148, 163, 184, 0.14);
       border: 1px solid rgba(148, 163, 184, 0.16);
       overflow: hidden;
+      cursor: crosshair;
     }
 
     .raceway-pct-tag {
@@ -397,16 +359,16 @@
       font-weight: 950;
       font-variant-numeric: tabular-nums;
       color: #ffffff;
-      background: rgba(139, 92, 246, 0.2);
+      background: rgba(139, 92, 246, 0.22);
       border: 1px solid var(--line-nbs);
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
     }
 
     .raceway-fill {
       position: relative;
       height: 100%;
-      width: 66%;
+      width: 64.4%;
       border-radius: 999px;
       background: linear-gradient(90deg, #10b981 0%, #22d3ee 45%, #8b5cf6 100%);
       overflow: hidden;
@@ -446,6 +408,33 @@
       gap: 10px;
       font-size: 13px;
     }
+
+    /* Pop-up que acompanha o ponteiro do mouse */
+    .cursor-pop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0);
+      transition: opacity 0.12s ease;
+      min-width: 245px;
+      max-width: 310px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(10, 13, 24, 0.96);
+      border: 1px solid var(--line-nbs);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 158, 11, 0.15);
+      backdrop-filter: blur(12px);
+    }
+
+    .cursor-pop.visible { opacity: 1; }
+    .cp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cp-title { font-size: 13px; font-weight: 900; color: #ffffff; }
+    .cp-pct { font-size: 13px; font-weight: 950; color: var(--gold); }
+    .cp-sub { font-size: 11px; color: #cbd5e1; margin-top: 4px; }
+    .cp-fps { font-size: 11px; color: #a7f3d0; margin-top: 5px; font-weight: 700; }
 
     .tabs-bar {
       display: flex;
@@ -704,6 +693,87 @@
     .cmp-table th { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
     .cmp-table tr:hover td { background: rgba(139, 92, 246, 0.06); }
 
+    /* Metodologia NBS (Inspirada na clareza de escala, com leitura própria) */
+    .method-section {
+      margin-top: 28px;
+      background: linear-gradient(180deg, rgba(15, 19, 32, 0.96), rgba(10, 13, 22, 0.99));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 960px) { .method-grid { grid-template-columns: 1fr; } }
+
+    .step-row-card {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+
+    .step-pts {
+      font-size: 18px;
+      font-weight: 950;
+      color: var(--rose);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-row-card h4 { font-size: 14px; font-weight: 850; color: #fff; }
+    .step-row-card p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .weight-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+
+    .weight-item {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .weight-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .weight-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .weight-head span { color: var(--gold); font-variant-numeric: tabular-nums; }
+    .weight-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .site-footer {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-brand { font-size: 15px; font-weight: 900; color: #e2e8f0; margin-bottom: 6px; }
+    .footer-brand span { color: var(--gold); font-size: 11px; margin-left: 6px; }
+
     .status-banner {
       display: none;
       margin-bottom: 14px;
@@ -790,7 +860,7 @@
         <div class="pinned-card">
           <span class="pin-badge">★ DESTAQUE • NBS</span>
           <p class="pin-text">
-            A checagem roda em paralelo a cada 60 segundos para responder rápido; quando quiser subir ou alterar a % de alguma build, é só pedir.
+            A checagem roda em paralelo a cada 60 segundos; passe o mouse nos marcadores da pista para abrir o pop-up rápido ao lado do cursor.
           </p>
         </div>
       </div>
@@ -818,13 +888,13 @@
     <section class="track-board hide-in-obs">
       <div class="track-header">
         <div class="track-title">Pista de Progresso • Posição por %</div>
-        <div class="track-hint">Passe o mouse ou clique em um marcador</div>
+        <div class="track-hint">Passe o mouse sobre os círculos ou na barra para ver os detalhes ao lado do cursor</div>
       </div>
 
       <div class="raceway-wrap">
         <div id="racewayMarkers"></div>
         <div class="raceway-bar-row">
-          <div class="raceway-bar">
+          <div class="raceway-bar" id="racewayBar">
             <div class="raceway-fill" id="racewayFill"></div>
           </div>
           <span class="raceway-pct-tag" id="racewayPctLabel">64.4%</span>
@@ -832,10 +902,11 @@
       </div>
 
       <div class="milestone-ticks">
-        <div><strong>6%</strong>Exe rodando</div>
-        <div><strong>18%</strong>Menu principal</div>
-        <div><strong>30%</strong>No mundo / Jogável</div>
-        <div><strong>65%+</strong>Escala de referência</div>
+        <div><strong>10%</strong>Exe rodando</div>
+        <div><strong>20%</strong>Primeiro frame</div>
+        <div><strong>30%</strong>Menu principal</div>
+        <div><strong>40%</strong>No mundo</div>
+        <div><strong>50%+</strong>Jogável / Qualidade</div>
       </div>
 
       <div class="hover-popover" id="racePopover">
@@ -970,14 +1041,140 @@
 
         <div class="btn-row" id="logFilters">
           <button type="button" class="active" data-logcat="all">Todas as notas</button>
-          <button type="button" data-logcat="memoria">Memória (VRAM/RAM)</button>
-          <button type="button" data-logcat="estabilidade">Estabilidade & FPS</button>
+          <button type="button" class="logcat-btn" data-logcat="memoria">Memória (VRAM/RAM)</button>
+          <button type="button" class="logcat-btn" data-logcat="estabilidade">Estabilidade & FPS</button>
         </div>
 
         <div id="logsList" style="margin-top:14px;"></div>
       </div>
     </section>
+
+    <section class="method-section hide-in-obs">
+      <div class="kicker">Metodologia • Radar GTA VI NBS</div>
+      <div class="panel-h2">Como a barra de progresso funciona</div>
+      <p class="panel-copy" style="max-width:860px;">
+        Uma régua única de 0% a 100% dividida em duas etapas: os primeiros 50% medem a capacidade técnica de iniciar e carregar o mundo até o estado jogável; os 50% finais avaliam até onde é possível avançar, qualidade visual, taxa de quadros e estabilidade em sessões reais.
+      </p>
+
+      <div class="method-grid">
+        <div>
+          <div class="step-row-card">
+            <div class="step-pts">0–10%</div>
+            <div>
+              <h4>Preparação e Camada Base</h4>
+              <p>Carregamento de bibliotecas de sistema, tradução de shaders e camada gráfica inicial no PC.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">10%</div>
+            <div>
+              <h4>Exe rodando</h4>
+              <p>O executável inicializa em memória, resolve dependências e inicia o ciclo principal sem fechar de imediato.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">20%</div>
+            <div>
+              <h4>Primeiro frame</h4>
+              <p>Primeiros quadros renderizados na tela: logotipos iniciais, tela de carregamento ou abertura.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">30%</div>
+            <div>
+              <h4>Menu principal</h4>
+              <p>Interface inicial funcional, com navegação de ajustes e preparação de carregamento.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card">
+            <div class="step-pts">40%</div>
+            <div>
+              <h4>No mundo</h4>
+              <p>O mapa carrega e exibe geometria e iluminação em tempo real, mesmo com falhas gráficas ou quedas.</p>
+            </div>
+          </div>
+
+          <div class="step-row-card" style="margin-bottom:0;">
+            <div class="step-pts">50%</div>
+            <div>
+              <h4>Jogável</h4>
+              <p>Controle ativo do personagem no mundo aberto, com câmera, movimentação e HUD/pausa operantes.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="weight-card">
+            <div class="kicker">Etapa 1 • Base Técnica (10 pts)</div>
+            <div class="weight-item">
+              <div class="weight-head">Loader e bibliotecas de ambiente <span>2.0 pts</span></div>
+              <div class="weight-desc">Compatibilidade de chamadas de sistema e inicialização limpa do processo.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Compilação e tradução de shaders <span>2.8 pts</span></div>
+              <div class="weight-desc">Parcela dos pipelines gráficos traduzidos com sucesso para DX12 / Vulkan no PC.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Camada gráfica e apresentação <span>3.2 pts</span></div>
+              <div class="weight-desc">Criação de dispositivos, filas de renderização e entrega de imagem na tela.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Validação reproduzível <span>2.0 pts</span></div>
+              <div class="weight-desc">Comprovação em múltiplas máquinas (AMD e NVIDIA) com registros consistentes.</div>
+            </div>
+          </div>
+
+          <div class="weight-card" style="margin-bottom:0;">
+            <div class="kicker">Etapa 2 • Jogar Bem (50–100%)</div>
+            <div class="weight-item">
+              <div class="weight-head">Progressão e conteúdo <span>17.5 pts</span></div>
+              <div class="weight-desc">Abertura → primeiras missões → exploração livre → avanço contínuo sem bloqueios.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Fidelidade gráfica <span>12.5 pts</span></div>
+              <div class="weight-desc">Iluminação, reflexos, sombras, texturas e ausência de artefatos graves.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Desempenho (FPS) <span>10.0 pts</span></div>
+              <div class="weight-desc">Taxa média de quadros e consistência de frametime em hardware de referência.</div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-head">Estabilidade e memória <span>10.0 pts</span></div>
+              <div class="weight-desc">Tempo contínuo sem travamentos e controle de uso de VRAM e RAM do sistema.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer hide-in-obs">
+    <div style="max-width:620px;">
+      <div class="footer-brand">Radar GTA VI <span>NBS</span></div>
+      <p>
+        Painel informativo independente criado para acompanhar métricas públicas e testes comunitários de compatibilidade no PC. Sem afiliação ou endosso da Rockstar Games ou Take-Two. Nenhum arquivo de jogo, chave ou executável é hospedado ou distribuído aqui.
+      </p>
+    </div>
+
+    <div style="text-align:right;">
+      <div><strong>Telemetria NBS:</strong> atualização rápida sob demanda + checagem a cada 60s.</div>
+      <div style="margin-top:4px;" id="footerSyncMeta">Sincronização ativa • 7 builds monitoradas.</div>
+    </div>
+  </footer>
+
+  <!-- Pop-up flutuante que acompanha o ponteiro do mouse -->
+  <div class="cursor-pop" id="cursorPop">
+    <div class="cp-top">
+      <span class="cp-title" id="cpTitle">Build</span>
+      <span class="cp-pct" id="cpPct">64.4%</span>
+    </div>
+    <div class="cp-sub" id="cpSub">Jogável • RT desligado • 145 testadores</div>
+    <div class="cp-fps" id="cpFps">AMD · 14.9 fps | NVIDIA · 5.7 fps</div>
+  </div>
 
   <div class="toast" id="toast">Copiado!</div>
 
