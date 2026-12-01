@@ -63,8 +63,6 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .brand { display: flex; align-items: baseline; gap: 10px; }
-
     .brand-title {
       font-size: 20px;
       font-weight: 950;
@@ -288,7 +286,7 @@
 
     .raceway-wrap {
       position: relative;
-      padding: 58px 12px 24px;
+      padding: 58px 12px 14px;
     }
 
     .marker-node {
@@ -338,13 +336,12 @@
       background: rgba(148, 163, 184, 0.45);
     }
 
-    /* Tooltip lapidado ao passar o mouse */
     .marker-tooltip {
       position: absolute;
       bottom: calc(100% + 10px);
       left: 50%;
       transform: translateX(-50%) translateY(4px);
-      min-width: 210px;
+      min-width: 215px;
       padding: 10px 12px;
       border-radius: 12px;
       background: rgba(10, 13, 24, 0.96);
@@ -378,13 +375,32 @@
       white-space: nowrap;
     }
 
+    .raceway-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .raceway-bar {
       position: relative;
+      flex: 1;
       height: 22px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.14);
       border: 1px solid rgba(148, 163, 184, 0.16);
       overflow: hidden;
+    }
+
+    .raceway-pct-tag {
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid var(--line-nbs);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .raceway-fill {
@@ -568,12 +584,12 @@
       width: 48px;
       height: 48px;
       border-radius: 12px;
-      background: var(--nbs-soft);
-      border: 1px solid var(--line-nbs);
+      background: var(--surface-3);
+      border: 1px solid rgba(148, 163, 184, 0.32);
       display: grid;
       place-items: center;
       font-weight: 900;
-      color: #ddd6fe;
+      color: #f8fafc;
       font-size: 13px;
     }
 
@@ -593,7 +609,6 @@
       background: var(--surface-2);
       border: 1px solid var(--line);
     }
-    .badge.nbs-tag { color: #ddd6fe; border-color: var(--line-nbs); background: var(--nbs-soft); }
     .badge.amd { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.12); }
     .badge.nv { color: #86efac; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
     .badge.rt { color: #fde68a; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12); }
@@ -722,17 +737,15 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div>
-        <div style="display:flex;align-items:baseline;gap:8px;">
-          <span class="brand-title">Radar GTA VI</span>
-          <span class="brand-nbs">NBS</span>
-        </div>
-        <span class="brand-sub">
-          <span class="live-pill"><i class="live-dot"></i> AO VIVO</span>
-          <span id="syncInfo">Atualização automática a cada 5 min</span>
-        </span>
+    <div>
+      <div style="display:flex;align-items:baseline;gap:8px;">
+        <span class="brand-title">Radar GTA VI</span>
+        <span class="brand-nbs">NBS</span>
       </div>
+      <span class="brand-sub">
+        <span class="live-pill"><i class="live-dot"></i> AO VIVO</span>
+        <span id="syncInfo">Atualização rápida • Auto 60s</span>
+      </span>
     </div>
 
     <div class="controls">
@@ -777,7 +790,7 @@
         <div class="pinned-card">
           <span class="pin-badge">★ DESTAQUE • NBS</span>
           <p class="pin-text">
-            A sincronização do GitHub roda sozinha a cada 5 minutos[cite: 11]; quando quiser subir ou mudar a % de alguma build, é só pedir para atualizar.
+            A checagem roda em paralelo a cada 60 segundos para responder rápido; quando quiser subir ou alterar a % de alguma build, é só pedir.
           </p>
         </div>
       </div>
@@ -789,11 +802,11 @@
         <div class="kpi-lbl">Marco mais avançado</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-val" id="kpiAvg">63.0%</div>
+        <div class="kpi-val" id="kpiAvg">57.0%</div>
         <div class="kpi-lbl">Média do top 3</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-val" id="kpiTesters">1.300</div>
+        <div class="kpi-val" id="kpiTesters">536</div>
         <div class="kpi-lbl">Testadores (referência)</div>
       </div>
       <div class="kpi-card">
@@ -810,8 +823,11 @@
 
       <div class="raceway-wrap">
         <div id="racewayMarkers"></div>
-        <div class="raceway-bar">
-          <div class="raceway-fill" id="racewayFill"></div>
+        <div class="raceway-bar-row">
+          <div class="raceway-bar">
+            <div class="raceway-fill" id="racewayFill"></div>
+          </div>
+          <span class="raceway-pct-tag" id="racewayPctLabel">64.4%</span>
         </div>
       </div>
 
