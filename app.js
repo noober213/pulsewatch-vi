@@ -1075,9 +1075,7 @@ if (document.readyState === "loading") {
 function shareToX() {
   const text = buildShareText();
   const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
-  const win = window.open(intentUrl, "_blank", "noopener,noreferrer");
-  if (!win) {
-    window.location.href = intentUrl;
-  }
+  window.open(intentUrl, "_blank", "noopener,noreferrer");
 }
+
 window.shareToX = shareToX;
